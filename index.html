@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ciclos</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#7b5ea7">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-512.png">
+<style>
+  :root{
+    --roxo:#7b5ea7; --roxo-escuro:#5b4385; --lilas:#efe8f8; --lilas-medio:#d9c8f0;
+    --fundo:#faf7fd; --cartao:#ffffff; --texto:#33302e; --texto-suave:#6f6a75;
+    --sangue:#c05a7e; --sangue-claro:#f6dde6; --previsto:#b79ce0; --fertil:#7fb69e;
+    --alerta-fundo:#fdf3e3; --alerta-borda:#e8c987; --perigo:#b3543f;
+  }
+  *{box-sizing:border-box;}
+  html{font-size:19px;}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto);line-height:1.45;}
+  header{position:sticky;top:0;z-index:20;background:var(--roxo);color:#fff;padding:.55rem .8rem;display:flex;align-items:center;gap:.6rem;box-shadow:0 2px 6px rgba(0,0,0,.15);}
+  header .titulo{font-size:1.15rem;font-weight:700;flex:1;}
+  #btnSair{background:#fff;color:var(--roxo-escuro);border:none;border-radius:999px;padding:.45rem 1.1rem;font-size:1rem;font-weight:700;cursor:pointer;min-height:44px;}
+  main{max-width:640px;margin:0 auto;padding:1rem .9rem 5rem;}
+  h1{font-size:1.5rem;margin:.4rem 0 .8rem;}
+  h2{font-size:1.25rem;margin:1.2rem 0 .5rem;color:var(--roxo-escuro);}
+  h3{font-size:1.1rem;margin:1rem 0 .4rem;}
+  p{margin:.45rem 0;}
+  .cartao{background:var(--cartao);border:1px solid var(--lilas-medio);border-radius:16px;padding:1rem;margin:.7rem 0;box-shadow:0 1px 3px rgba(91,67,133,.08);}
+  .suave{color:var(--texto-suave);}
+  .grande{font-size:1.2rem;}
+  button{font-family:inherit;}
+  .btn{display:inline-block;background:var(--roxo);color:#fff;border:none;border-radius:12px;padding:.75rem 1.2rem;font-size:1.05rem;font-weight:600;cursor:pointer;min-height:52px;width:100%;margin:.35rem 0;}
+  .btn:active{background:var(--roxo-escuro);}
+  .btn-claro{background:var(--lilas);color:var(--roxo-escuro);border:1px solid var(--lilas-medio);}
+  .btn-perigo{background:#fff;color:var(--perigo);border:1px solid var(--perigo);}
+  .btn-sangue{background:var(--sangue);}
+  label{display:block;font-weight:600;margin:.7rem 0 .3rem;}
+  input[type=text],input[type=number],input[type=password],input[type=date],select,textarea{
+    width:100%;font-size:1.05rem;padding:.65rem .7rem;border:1.5px solid var(--lilas-medio);border-radius:10px;background:#fff;color:var(--texto);min-height:50px;}
+  textarea{min-height:84px;resize:vertical;}
+  input[type=checkbox]{width:26px;height:26px;vertical-align:middle;margin-right:.5rem;accent-color:var(--roxo);}
+  .linha-check{display:flex;align-items:flex-start;gap:.4rem;margin:.7rem 0;font-weight:500;}
+  .linha-check input{flex:none;margin-top:.15rem;}
+  .perfil-item{display:flex;align-items:center;gap:.8rem;width:100%;text-align:left;background:var(--cartao);border:1.5px solid var(--lilas-medio);border-radius:14px;padding:.9rem;margin:.45rem 0;cursor:pointer;font-size:1.05rem;min-height:64px;}
+  .bolinha{width:34px;height:34px;border-radius:50%;flex:none;border:2px solid rgba(0,0,0,.08);}
+  .perfil-item .nome{font-weight:700;font-size:1.15rem;display:block;}
+  .perfil-item .fase{color:var(--texto-suave);font-size:.95rem;}
+  .cores{display:flex;gap:.55rem;flex-wrap:wrap;margin:.4rem 0;}
+  .cor-opcao{width:46px;height:46px;border-radius:50%;border:3px solid transparent;cursor:pointer;}
+  .cor-opcao.sel{border-color:var(--roxo-escuro);}
+  nav.abas{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1.5px solid var(--lilas-medio);display:flex;z-index:20;}
+  nav.abas button{flex:1;background:none;border:none;padding:.55rem .1rem .7rem;font-size:.92rem;color:var(--texto-suave);cursor:pointer;min-height:58px;}
+  nav.abas button.ativa{color:var(--roxo-escuro);font-weight:700;border-top:3px solid var(--roxo);}
+  .cal-topo{display:flex;align-items:center;justify-content:space-between;margin:.4rem 0;}
+  .cal-topo button{background:var(--lilas);border:1px solid var(--lilas-medio);border-radius:10px;width:52px;height:52px;font-size:1.3rem;cursor:pointer;color:var(--roxo-escuro);}
+  .cal-mes{font-weight:700;font-size:1.15rem;text-transform:capitalize;}
+  table.cal{width:100%;border-collapse:separate;border-spacing:3px;}
+  table.cal th{font-size:.85rem;color:var(--texto-suave);padding:.25rem 0;}
+  table.cal td{text-align:center;padding:0;}
+  .dia{width:100%;aspect-ratio:1;border:none;border-radius:50%;background:transparent;font-size:1rem;cursor:pointer;color:var(--texto);position:relative;min-height:40px;}
+  .dia.vazio{visibility:hidden;}
+  .dia.sangue{background:var(--sangue);color:#fff;font-weight:700;}
+  .dia.previsto{background:var(--lilas-medio);color:var(--roxo-escuro);font-weight:600;box-shadow:inset 0 0 0 2px var(--previsto);}
+  .dia.fertil{background:#dcefe6;color:#2f6b52;box-shadow:inset 0 0 0 2px var(--fertil);}
+  .dia.hoje{outline:2.5px solid var(--roxo-escuro);outline-offset:-2.5px;font-weight:800;}
+  .dia.sel{box-shadow:0 0 0 3px var(--roxo);}
+  .legenda{display:flex;flex-wrap:wrap;gap:.7rem;font-size:.9rem;margin:.5rem 0;}
+  .legenda span{display:inline-flex;align-items:center;gap:.3rem;}
+  .amostra{width:16px;height:16px;border-radius:50%;display:inline-block;}
+  .chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:.3rem 0;}
+  .chip{border:1.5px solid var(--lilas-medio);background:#fff;border-radius:999px;padding:.55rem 1rem;font-size:1rem;cursor:pointer;min-height:48px;}
+  .chip.sel{background:var(--roxo);color:#fff;border-color:var(--roxo);}
+  .fluxo-opcoes{display:flex;gap:.5rem;}
+  .fluxo-opcoes .chip{flex:1;}
+  .alerta{background:var(--alerta-fundo);border:1.5px solid var(--alerta-borda);border-radius:14px;padding:.9rem 1rem;margin:.6rem 0;}
+  .alerta strong{color:#8a6414;}
+  .aviso-fixo{background:var(--lilas);border-radius:12px;padding:.8rem 1rem;font-size:.95rem;margin:.6rem 0;}
+  .faixa-grande{font-size:1.3rem;font-weight:800;color:var(--roxo-escuro);}
+  .modal-fundo{position:fixed;inset:0;background:rgba(40,25,60,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:1rem;}
+  .modal{background:#fff;border-radius:18px;padding:1.3rem;max-width:420px;width:100%;}
+  .escondido{display:none !important;}
+  input[type=range]{width:100%;height:44px;accent-color:var(--roxo);}
+  .dor-valor{font-size:1.3rem;font-weight:800;color:var(--roxo-escuro);text-align:center;}
+  .lista-simples{list-style:none;padding:0;margin:.4rem 0;}
+  .lista-simples li{padding:.55rem 0;border-bottom:1px solid var(--lilas);}
+  .erro{color:var(--perigo);font-weight:600;}
+  .ok{color:#2f6b52;font-weight:600;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="titulo">🌙 Ciclos</div>
+  <button id="btnSair" type="button">Sair</button>
+</header>
+
+<main>
+  <!-- ============ TELA: PERFIS ============ -->
+  <section id="telaPerfis">
+    <h1>Quem vai usar?</h1>
+    <p class="suave">Cada pessoa tem seu próprio perfil, separado dos outros. Tudo fica guardado só neste aparelho.</p>
+    <div id="listaPerfis"></div>
+
+    <div class="cartao">
+      <h2 style="margin-top:0">Criar um perfil</h2>
+      <label for="novoNome">Nome da pessoa</label>
+      <input type="text" id="novoNome" placeholder="Ex.: Maria" autocomplete="off">
+
+      <label for="novaFase">Fase da vida</label>
+      <select id="novaFase">
+        <option value="menarca">Menarca — primeiras menstruações</option>
+        <option value="ciclos" selected>Ciclos — acompanhamento do ciclo</option>
+        <option value="menopausa">Menopausa / perimenopausa</option>
+      </select>
+
+      <div id="campoAnoNasc" class="escondido">
+        <label for="novoAno">Ano de nascimento (só o ano)</label>
+        <input type="number" id="novoAno" inputmode="numeric" placeholder="Ex.: 2012" min="1930" max="2026">
+      </div>
+
+      <div id="campoReposicao" class="escondido">
+        <div class="linha-check">
+          <input type="checkbox" id="novaReposicao">
+          <span>Faz reposição hormonal</span>
+        </div>
+      </div>
+
+      <label>Cor do perfil</label>
+      <div class="cores" id="novasCores"></div>
+
+      <div class="linha-check">
+        <input type="checkbox" id="novoOutra">
+        <span>Este perfil é para <strong>outra pessoa</strong> (não sou eu)</span>
+      </div>
+      <div id="campoConsentimento" class="escondido">
+        <div class="linha-check" style="background:var(--alerta-fundo);border:1.5px solid var(--alerta-borda);border-radius:12px;padding:.7rem;">
+          <input type="checkbox" id="novoConsentimento">
+          <span><strong>Esta pessoa sabe e concorda</strong> que seu acompanhamento fique neste aparelho.</span>
+        </div>
+      </div>
+
+      <label for="novoPin">Código de abertura (opcional, 4 números)</label>
+      <input type="password" id="novoPin" inputmode="numeric" maxlength="4" placeholder="Deixe vazio para não usar código">
+
+      <p class="erro escondido" id="erroNovoPerfil"></p>
+      <button class="btn" id="btnCriarPerfil" type="button">Criar perfil</button>
+    </div>
+
+    <div class="cartao">
+      <h3 style="margin-top:0">Já tem uma cópia de segurança?</h3>
+      <p class="suave">Restaure o arquivo de cópia de um perfil para trazê-lo de volta.</p>
+      <input type="file" id="arquivoImportarLista" accept=".json,application/json" class="escondido">
+      <button class="btn btn-claro" id="btnImportarLista" type="button">Restaurar cópia de um perfil</button>
+      <p id="msgImportarLista"></p>
+    </div>
+  </section>
+
+  <!-- ============ TELA: PERFIL ============ -->
+  <section id="telaPerfil" class="escondido">
+    <h1 id="perfilTitulo">Perfil</h1>
+
+    <!-- INÍCIO -->
+    <div class="aba-pagina" id="paginaInicio">
+      <div id="inicioAlertas"></div>
+      <div class="cartao" id="cartaoHoje"></div>
+      <button class="btn btn-sangue" id="btnMenstruouHoje" type="button">🩸 Menstruou hoje</button>
+      <button class="btn btn-claro" id="btnRegistrarHoje" type="button">✏️ Registrar como foi hoje</button>
+      <div id="inicioCopia"></div>
+      <div class="aviso-fixo">As previsões deste aplicativo são <strong>estimativas</strong>, feitas a partir dos seus registros. Elas <strong>não são um método para evitar gravidez</strong> e <strong>não substituem orientação médica</strong>.</div>
+    </div>
+
+    <!-- CALENDÁRIO -->
+    <div class="aba-pagina escondido" id="paginaCalendario">
+      <div class="cal-topo">
+        <button type="button" id="calAnt" aria-label="Mês anterior">‹</button>
+        <div class="cal-mes" id="calMesNome"></div>
+        <button type="button" id="calProx" aria-label="Próximo mês">›</button>
+      </div>
+      <div id="calGrade"></div>
+      <div class="legenda">
+        <span><span class="amostra" style="background:var(--sangue)"></span> Menstruação</span>
+        <span><span class="amostra" style="background:var(--lilas-medio)"></span> Próxima prevista</span>
+        <span id="legendaFertil" class="escondido"><span class="amostra" style="background:#dcefe6;border:2px solid var(--fertil)"></span> Janela fértil (estimativa)</span>
+      </div>
+      <p class="suave">Toque em um dia para ver ou mudar o registro dele.</p>
+    </div>
+
+    <!-- REGISTRAR -->
+    <div class="aba-pagina escondido" id="paginaRegistrar">
+      <h2 style="margin-top:.2rem">Registro do dia</h2>
+      <label for="regData">Dia</label>
+      <input type="date" id="regData">
+      <div class="linha-check">
+        <input type="checkbox" id="regSangrou">
+        <span><strong>Sangrou neste dia</strong> (menstruação)</span>
+      </div>
+      <div id="regFluxoBloco" class="escondido">
+        <label>Como foi o fluxo?</label>
+        <div class="fluxo-opcoes" id="regFluxo">
+          <button type="button" class="chip" data-fluxo="pouco">Pouco</button>
+          <button type="button" class="chip" data-fluxo="medio">Médio</button>
+          <button type="button" class="chip" data-fluxo="muito">Muito</button>
+        </div>
+      </div>
+      <label>Sintomas</label>
+      <div class="chips" id="regSintomas"></div>
+      <label for="regHumor">Humor</label>
+      <select id="regHumor">
+        <option value="">— Não registrar —</option>
+        <option value="bem">😀 Bem</option>
+        <option value="mais ou menos">😐 Mais ou menos</option>
+        <option value="mal">😟 Mal</option>
+        <option value="muito mal">😣 Muito mal</option>
+      </select>
+      <label for="regDor">Dor (0 = sem dor, 10 = dor muito forte)</label>
+      <input type="range" id="regDor" min="0" max="10" step="1" value="0">
+      <div class="dor-valor" id="regDorValor">0</div>
+      <div class="linha-check">
+        <input type="checkbox" id="regSemDor" checked>
+        <span>Não registrar dor neste dia</span>
+      </div>
+      <label for="regNota">Anotação</label>
+      <textarea id="regNota" placeholder="Escreva o que quiser lembrar deste dia..."></textarea>
+      <button class="btn" id="btnSalvarRegistro" type="button">Salvar registro</button>
+      <button class="btn btn-perigo" id="btnApagarRegistro" type="button">Apagar o registro deste dia</button>
+      <p id="msgRegistro"></p>
+    </div>
+
+    <!-- HISTÓRICO -->
+    <div class="aba-pagina escondido" id="paginaHistorico">
+      <h2 style="margin-top:.2rem">Histórico</h2>
+      <div id="historicoConteudo"></div>
+    </div>
+
+    <!-- APRENDER -->
+    <div class="aba-pagina escondido" id="paginaAprender">
+      <h2 style="margin-top:.2rem">Aprender</h2>
+      <div id="aprenderConteudo"></div>
+    </div>
+
+    <!-- AJUSTES -->
+    <div class="aba-pagina escondido" id="paginaAjustes">
+      <h2 style="margin-top:.2rem">Ajustes do perfil</h2>
+      <label for="ajNome">Nome</label>
+      <input type="text" id="ajNome" autocomplete="off">
+      <label for="ajFase">Fase da vida</label>
+      <select id="ajFase">
+        <option value="menarca">Menarca — primeiras menstruações</option>
+        <option value="ciclos">Ciclos — acompanhamento do ciclo</option>
+        <option value="menopausa">Menopausa / perimenopausa</option>
+      </select>
+      <div id="ajAnoBloco" class="escondido">
+        <label for="ajAno">Ano de nascimento (só o ano)</label>
+        <input type="number" id="ajAno" inputmode="numeric" min="1930" max="2026">
+      </div>
+      <div id="ajReposicaoBloco" class="escondido">
+        <div class="linha-check">
+          <input type="checkbox" id="ajReposicao">
+          <span>Faz reposição hormonal</span>
+        </div>
+      </div>
+      <div id="ajFertilBloco" class="escondido">
+        <div class="linha-check">
+          <input type="checkbox" id="ajFertil">
+          <span>Mostrar a <strong>janela fértil</strong> no calendário (estimativa — não é método para evitar gravidez)</span>
+        </div>
+      </div>
+      <div id="ajUltimaBloco" class="escondido">
+        <label for="ajUltima">Data da última menstruação (se você sabe e ainda não registrou aqui)</label>
+        <input type="date" id="ajUltima">
+      </div>
+      <button class="btn" id="btnSalvarAjustes" type="button">Salvar ajustes</button>
+      <p id="msgAjustes"></p>
+
+      <h3>Código de abertura</h3>
+      <label for="ajPin">Novo código (4 números) — deixe vazio e salve para remover o código</label>
+      <input type="password" id="ajPin" inputmode="numeric" maxlength="4" placeholder="Sem código">
+      <button class="btn btn-claro" id="btnSalvarPin" type="button">Salvar código</button>
+      <p id="msgPin"></p>
+
+      <h3>Cópia de segurança deste perfil</h3>
+      <p class="suave" id="infoUltimaCopia"></p>
+      <button class="btn" id="btnExportar" type="button">💾 Salvar cópia (baixar arquivo)</button>
+      <input type="file" id="arquivoImportarPerfil" accept=".json,application/json" class="escondido">
+      <button class="btn btn-claro" id="btnImportarPerfil" type="button">📂 Restaurar cópia neste perfil</button>
+      <p id="msgCopia"></p>
+
+      <h3>Zona de cuidado</h3>
+      <button class="btn btn-perigo" id="btnApagarPerfil" type="button">Apagar este perfil e todos os registros dele</button>
+    </div>
+
+    <nav class="abas" id="navAbas">
+      <button type="button" data-aba="Inicio" class="ativa">🏠 Início</button>
+      <button type="button" data-aba="Calendario">📅 Calendário</button>
+      <button type="button" data-aba="Registrar">✏️ Registrar</button>
+      <button type="button" data-aba="Historico">📖 Histórico</button>
+      <button type="button" data-aba="Aprender">💡 Aprender</button>
+      <button type="button" data-aba="Ajustes">⚙️ Ajustes</button>
+    </nav>
+  </section>
+</main>
+
+<!-- MODAL PIN -->
+<div class="modal-fundo escondido" id="modalPin">
+  <div class="modal">
+    <h2 style="margin-top:0">Código do perfil</h2>
+    <p id="pinNomePerfil"></p>
+    <label for="pinEntrada">Digite o código de 4 números</label>
+    <input type="password" id="pinEntrada" inputmode="numeric" maxlength="4" autocomplete="off">
+    <p class="erro escondido" id="pinErro">Código incorreto. Tente de novo.</p>
+    <button class="btn" id="btnPinOk" type="button">Abrir perfil</button>
+    <button class="btn btn-claro" id="btnPinCancelar" type="button">Cancelar</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= Utilidades de data ================= */
+function pad2(n){ return String(n).padStart(2,"0"); }
+function chaveData(d){ return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate()); }
+function hojeChave(){ return chaveData(new Date()); }
+function parseChave(k){ var p=k.split("-"); return new Date(Number(p[0]), Number(p[1])-1, Number(p[2])); }
+function somaDias(k, n){ var d=parseChave(k); d.setDate(d.getDate()+n); return chaveData(d); }
+function difDias(a, b){ return Math.round((parseChave(b)-parseChave(a))/86400000); }
+function fmtData(k){
+  if(!k) return "";
+  var meses=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+  var d=parseChave(k);
+  return d.getDate()+" de "+meses[d.getMonth()]+" de "+d.getFullYear();
+}
+function fmtDataCurta(k){
+  if(!k) return "";
+  var d=parseChave(k);
+  return pad2(d.getDate())+"/"+pad2(d.getMonth()+1)+"/"+d.getFullYear();
+}
+
+/* ================= Estado ================= */
+var LS_KEY = "ciclosapp-state-v1";
+var CORES = ["#7b5ea7","#c05a7e","#5a86c0","#5aa873","#c98a3d","#8a6d4f"];
+var NOMES_FASE = { menarca:"Menarca", ciclos:"Ciclos", menopausa:"Menopausa" };
+var SINTOMAS = ["cólica","dor de cabeça","seios sensíveis","cansaço","ondas de calor","insônia","outro"];
+
+function novoEstado(){ return { perfis: [] }; }
+function carregarEstado(){
+  try{
+    var bruto = localStorage.getItem(LS_KEY);
+    if(!bruto) return novoEstado();
+    var est = JSON.parse(bruto);
+    if(!est || !Array.isArray(est.perfis)) return novoEstado();
+    return est;
+  }catch(e){ return novoEstado(); }
+}
+function salvarEstado(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(estado)); }catch(e){} }
+var estado = carregarEstado();
+var perfilAtualId = null;
+function perfilAtual(){
+  for(var i=0;i<estado.perfis.length;i++) if(estado.perfis[i].id===perfilAtualId) return estado.perfis[i];
+  return null;
+}
+function gerarId(){ return "p"+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+
+function novoPerfilBase(){
+  return {
+    id: gerarId(), nome:"", fase:"ciclos", cor:CORES[0], pin:"",
+    outraPessoa:false, consentimento:false,
+    anoNascimento:null, reposicao:false, janelaFertil:false,
+    ultimaMenstruacaoManual:null, ultimaCopia:null,
+    criadoEm: Date.now(), dias:{}
+  };
+}
+
+/* ================= Núcleo: ciclos e previsão ================= */
+/* Devolve as sequências de dias de menstruação: [{inicio, fim, dias}] em ordem. */
+function sequenciasMenstruacao(dias){
+  var chaves = Object.keys(dias).filter(function(k){ return dias[k] && dias[k].sangrou; }).sort();
+  var seqs = [];
+  for(var i=0;i<chaves.length;i++){
+    var k = chaves[i];
+    if(seqs.length && difDias(seqs[seqs.length-1].fim, k)===1){
+      seqs[seqs.length-1].fim = k;
+      seqs[seqs.length-1].dias++;
+    } else {
+      seqs.push({ inicio:k, fim:k, dias:1 });
+    }
+  }
+  return seqs;
+}
+/* Tamanhos de ciclo = dias entre o início de uma menstruação e o início da próxima. */
+function tamanhosCiclo(dias){
+  var seqs = sequenciasMenstruacao(dias);
+  var tam = [];
+  for(var i=1;i<seqs.length;i++) tam.push(difDias(seqs[i-1].inicio, seqs[i].inicio));
+  return tam;
+}
+function mediaPonderada(valores){
+  if(!valores.length) return 0;
+  var soma=0, pesos=0;
+  for(var i=0;i<valores.length;i++){ var p=i+1; soma+=valores[i]*p; pesos+=p; }
+  return soma/pesos;
+}
+/* Ciclos maiores que o dobro do tamanho típico (mediana) provavelmente são
+   esquecimento de marcar: ficam fora da conta da previsão.
+   A mediana é usada porque a média seria puxada pelo próprio ciclo absurdo. */
+function ciclosValidos(tam){
+  if(tam.length<2) return tam.slice();
+  var ordenado = tam.slice().sort(function(a,b){ return a-b; });
+  var meio = Math.floor(ordenado.length/2);
+  var mediana = ordenado.length % 2 ? ordenado[meio] : (ordenado[meio-1]+ordenado[meio])/2;
+  var filtrados = tam.filter(function(v){ return v <= 2*mediana; });
+  return filtrados.length ? filtrados : tam.slice();
+}
+function janelaFertilVisivel(perfil){
+  return perfil.fase==="ciclos" && !!perfil.janelaFertil;
+}
+/* Previsão da próxima menstruação.
+   Retorna null na menopausa; {aprendendo:true} com menos de 3 ciclos;
+   ou {de, ate, media} com a faixa estimada. */
+function preverProxima(perfil){
+  if(perfil.fase==="menopausa") return null;
+  var seqs = sequenciasMenstruacao(perfil.dias);
+  if(!seqs.length) return { aprendendo:true, semRegistro:true };
+  var tam = ciclosValidos(tamanhosCiclo(perfil.dias));
+  if(tam.length < 3) return { aprendendo:true, ciclos:tam.length };
+  var media = mediaPonderada(tam);
+  var maiorVariacao = 0;
+  tam.forEach(function(v){ maiorVariacao = Math.max(maiorVariacao, Math.abs(v-media)); });
+  var metade = Math.max(Math.ceil(maiorVariacao), 2); /* faixa mínima de 5 dias */
+  var ultimoInicio = seqs[seqs.length-1].inicio;
+  var centro = Math.round(media);
+  return {
+    aprendendo:false,
+    de: somaDias(ultimoInicio, centro-metade),
+    ate: somaDias(ultimoInicio, centro+metade),
+    media: Math.round(media*10)/10,
+    ciclosUsados: tam.length
+  };
+}
+/* Janela fértil estimada (só existe se visível e houver previsão). */
+function preverFertil(perfil, prev){
+  if(!janelaFertilVisivel(perfil)) return null;
+  if(!prev || prev.aprendendo) return null;
+  var seqs = sequenciasMenstruacao(perfil.dias);
+  if(!seqs.length) return null;
+  var centroProxima = somaDias(seqs[seqs.length-1].inicio, Math.round(prev.media));
+  var ovulacao = somaDias(centroProxima, -14);
+  return { de: somaDias(ovulacao, -5), ate: somaDias(ovulacao, 1) };
+}
+/* Meses completos sem menstruar (fase menopausa). */
+function mesesSemMenstruar(perfil){
+  var seqs = sequenciasMenstruacao(perfil.dias);
+  var ultima = null;
+  if(seqs.length) ultima = seqs[seqs.length-1].fim;
+  if(perfil.ultimaMenstruacaoManual && (!ultima || difDias(ultima, perfil.ultimaMenstruacaoManual) > 0)) ultima = perfil.ultimaMenstruacaoManual;
+  if(!ultima) return null;
+  var dias = difDias(ultima, hojeChave());
+  if(dias < 0) dias = 0;
+  return { ultima: ultima, dias: dias, meses: Math.floor(dias/30.44) };
+}
+/* Dia do ciclo atual (1 = primeiro dia da última menstruação). */
+function diaDoCiclo(perfil){
+  var seqs = sequenciasMenstruacao(perfil.dias);
+  if(!seqs.length) return null;
+  var ultimoInicio = seqs[seqs.length-1].inicio;
+  var d = difDias(ultimoInicio, hojeChave());
+  if(d < 0) return null;
+  return d+1;
+}
+
+/* ================= Alertas suaves =================
+   Tom calmo, sem diagnóstico: "vale conversar com um médico". */
+function alertasDoPerfil(perfil){
+  var alertas = [];
+  var seqs = sequenciasMenstruacao(perfil.dias);
+  var hoje = hojeChave();
+
+  if(perfil.fase==="menarca"){
+    if(perfil.anoNascimento){
+      var idade = new Date().getFullYear() - perfil.anoNascimento;
+      if(idade >= 15 && !seqs.length){
+        alertas.push("A primeira menstruação costuma chegar até os 15 anos. Como ela ainda não foi registrada aqui, vale conversar com um médico para conferir se está tudo bem.");
+      }
+    }
+    if(seqs.length){
+      var ultimaFim = seqs[seqs.length-1].fim;
+      if(difDias(ultimaFim, hoje) > 90){
+        alertas.push("Já faz mais de 3 meses desde a última menstruação registrada. Na adolescência o ciclo ainda está se ajustando, mas vale conversar com um médico.");
+      }
+      var longa = seqs[seqs.length-1];
+      if(longa.dias >= 8){
+        alertas.push("A última menstruação durou "+longa.dias+" dias. Menstruações de 8 dias ou mais, na adolescência, merecem uma conversa com um médico.");
+      }
+    }
+  }
+
+  if(perfil.fase==="ciclos"){
+    if(seqs.length){
+      var ult = seqs[seqs.length-1];
+      if(difDias(ult.fim, hoje) > 90){
+        alertas.push("Já faz mais de 90 dias desde a última menstruação registrada. Se não há uma explicação conhecida (como gravidez ou amamentação), vale conversar com um médico.");
+      }
+      if(ult.dias > 7){
+        alertas.push("A última menstruação durou "+ult.dias+" dias. Menstruações muito longas merecem uma conversa com um médico.");
+      }
+      /* Fluxo muito forte: 3 dias ou mais de fluxo "muito" na mesma menstruação. */
+      var diasMuito = 0;
+      Object.keys(perfil.dias).forEach(function(k){
+        var reg = perfil.dias[k];
+        if(reg && reg.sangrou && reg.fluxo==="muito" && difDias(ult.inicio, k)>=0 && difDias(k, ult.fim)>=0) diasMuito++;
+      });
+      if(diasMuito >= 3){
+        alertas.push("Na última menstruação, o fluxo foi marcado como muito forte em "+diasMuito+" dias. Se você precisa trocar o absorvente a cada 1 hora, por várias horas seguidas, procure um médico sem esperar.");
+      }
+    }
+  }
+
+  if(perfil.fase==="menopausa"){
+    /* Sangramento depois de 12 meses (ou mais) sem menstruar? */
+    var houveNovo = false;
+    for(var i=1;i<seqs.length;i++){
+      if(difDias(seqs[i-1].fim, seqs[i].inicio) >= 365) houveNovo = true;
+    }
+    if(perfil.ultimaMenstruacaoManual){
+      for(var j=0;j<seqs.length;j++){
+        if(difDias(perfil.ultimaMenstruacaoManual, seqs[j].inicio) >= 365) houveNovo = true;
+      }
+    }
+    if(houveNovo){
+      var txt = "Você registrou um sangramento depois de completar 12 meses sem menstruar. É importante conversar com um médico para conferir, mesmo que tenha sido pouquinho, uma única vez, ou só uma borra rosa ou marrom.";
+      if(perfil.reposicao) txt += " Nos primeiros meses de reposição hormonal, um sangramento pode acontecer — mesmo assim, o médico deve saber.";
+      alertas.push(txt);
+    }
+  }
+  return alertas;
+}
+
+/* ================= Cópia de segurança ================= */
+var VERSAO_COPIA = 1;
+function exportarPerfil(perfil){
+  return {
+    aplicativo: "ciclosapp",
+    versao: VERSAO_COPIA,
+    exportadoEm: new Date().toISOString(),
+    perfil: {
+      nome: perfil.nome, fase: perfil.fase, cor: perfil.cor,
+      outraPessoa: !!perfil.outraPessoa, consentimento: !!perfil.consentimento,
+      anoNascimento: perfil.anoNascimento, reposicao: !!perfil.reposicao,
+      janelaFertil: !!perfil.janelaFertil,
+      ultimaMenstruacaoManual: perfil.ultimaMenstruacaoManual,
+      dias: perfil.dias
+    }
+  };
+}
+/* Valida e converte o objeto lido do arquivo. Lança Error com mensagem simples. */
+function importarPerfil(obj){
+  if(!obj || typeof obj!=="object") throw new Error("O arquivo não é uma cópia válida deste aplicativo.");
+  if(obj.aplicativo !== "ciclosapp") throw new Error("O arquivo não é uma cópia válida deste aplicativo.");
+  if(typeof obj.versao !== "number" || obj.versao > VERSAO_COPIA){
+    throw new Error("Esta cópia foi feita por uma versão mais nova do aplicativo. Atualize o aplicativo e tente de novo.");
+  }
+  var p = obj.perfil;
+  if(!p || typeof p.nome !== "string" || !p.dias || typeof p.dias !== "object"){
+    throw new Error("A cópia está incompleta ou danificada.");
+  }
+  var fases = ["menarca","ciclos","menopausa"];
+  var perfil = novoPerfilBase();
+  perfil.nome = p.nome;
+  perfil.fase = fases.indexOf(p.fase) >= 0 ? p.fase : "ciclos";
+  perfil.cor = CORES.indexOf(p.cor) >= 0 ? p.cor : CORES[0];
+  perfil.outraPessoa = !!p.outraPessoa;
+  perfil.consentimento = !!p.consentimento;
+  perfil.anoNascimento = (typeof p.anoNascimento === "number") ? p.anoNascimento : null;
+  perfil.reposicao = !!p.reposicao;
+  perfil.janelaFertil = !!p.janelaFertil;
+  perfil.ultimaMenstruacaoManual = (typeof p.ultimaMenstruacaoManual === "string") ? p.ultimaMenstruacaoManual : null;
+  perfil.dias = p.dias;
+  return perfil;
+}
+</script>
+<script>
+"use strict";
+/* ================= Interface ================= */
+function el(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+var corNovaSelecionada = CORES[0];
+var calAnoMes = null; /* {ano, mes} do calendário exibido */
+var diaSelecionado = null;
+var pinPendenteId = null;
+
+/* ---------- Tela de perfis ---------- */
+function mostrarPerfis(){
+  perfilAtualId = null;
+  el("telaPerfil").classList.add("escondido");
+  el("telaPerfis").classList.remove("escondido");
+  renderListaPerfis();
+  window.scrollTo(0,0);
+}
+function renderListaPerfis(){
+  var caixa = el("listaPerfis");
+  if(!estado.perfis.length){
+    caixa.innerHTML = '<div class="cartao"><p>Ainda não há perfis. Crie o primeiro aqui embaixo. 👇</p></div>';
+    return;
+  }
+  caixa.innerHTML = estado.perfis.map(function(p){
+    return '<button type="button" class="perfil-item" data-abrir="'+p.id+'">'
+      + '<span class="bolinha" style="background:'+p.cor+'"></span>'
+      + '<span style="flex:1"><span class="nome">'+esc(p.nome)+'</span>'
+      + '<span class="fase">'+NOMES_FASE[p.fase]+(p.outraPessoa ? " • perfil de outra pessoa" : "")+'</span></span>'
+      + (p.pin ? '<span aria-label="Tem código">🔒</span>' : '')
+      + '</button>';
+  }).join("");
+  Array.prototype.forEach.call(caixa.querySelectorAll("[data-abrir]"), function(b){
+    b.addEventListener("click", function(){ tentarAbrirPerfil(b.getAttribute("data-abrir")); });
+  });
+}
+function tentarAbrirPerfil(id){
+  var p = null;
+  estado.perfis.forEach(function(x){ if(x.id===id) p=x; });
+  if(!p) return;
+  if(p.pin){
+    pinPendenteId = id;
+    el("pinNomePerfil").textContent = "Perfil de " + p.nome;
+    el("pinEntrada").value = "";
+    el("pinErro").classList.add("escondido");
+    el("modalPin").classList.remove("escondido");
+    el("pinEntrada").focus();
+  } else {
+    abrirPerfil(id);
+  }
+}
+function abrirPerfil(id){
+  perfilAtualId = id;
+  el("modalPin").classList.add("escondido");
+  el("telaPerfis").classList.add("escondido");
+  el("telaPerfil").classList.remove("escondido");
+  var p = perfilAtual();
+  el("perfilTitulo").innerHTML = '<span class="bolinha" style="background:'+p.cor+';display:inline-block;vertical-align:middle;margin-right:.4rem"></span>' + esc(p.nome) + ' <span class="suave" style="font-size:1rem">• ' + NOMES_FASE[p.fase] + '</span>';
+  var agora = new Date();
+  calAnoMes = { ano: agora.getFullYear(), mes: agora.getMonth() };
+  diaSelecionado = hojeChave();
+  trocarAba("Inicio");
+  window.scrollTo(0,0);
+}
+
+/* ---------- Abas ---------- */
+function trocarAba(nome){
+  ["Inicio","Calendario","Registrar","Historico","Aprender","Ajustes"].forEach(function(a){
+    el("pagina"+a).classList.toggle("escondido", a!==nome);
+  });
+  Array.prototype.forEach.call(el("navAbas").querySelectorAll("button"), function(b){
+    b.classList.toggle("ativa", b.getAttribute("data-aba")===nome);
+  });
+  if(nome==="Inicio") renderInicio();
+  if(nome==="Calendario") renderCalendario();
+  if(nome==="Registrar") renderRegistrar(diaSelecionado || hojeChave());
+  if(nome==="Historico") renderHistorico();
+  if(nome==="Aprender") renderAprender();
+  if(nome==="Ajustes") renderAjustes();
+  window.scrollTo(0,0);
+}
+
+/* ---------- Início ---------- */
+function renderInicio(){
+  var p = perfilAtual(); if(!p) return;
+  var hoje = hojeChave();
+  var alertas = alertasDoPerfil(p);
+  el("inicioAlertas").innerHTML = alertas.map(function(a){
+    return '<div class="alerta"><strong>💛 Vale conversar com um médico:</strong><br>'+esc(a)+'</div>';
+  }).join("");
+
+  var html = "";
+  var regHoje = p.dias[hoje];
+  var dc = diaDoCiclo(p);
+  if(p.fase==="menopausa"){
+    var info = mesesSemMenstruar(p);
+    if(info){
+      html += '<p class="grande">Última menstruação: <strong>'+fmtData(info.ultima)+'</strong></p>';
+      html += '<p class="faixa-grande">'+info.meses+' '+(info.meses===1?"mês":"meses")+' sem menstruar</p>';
+      if(info.meses >= 12){
+        html += '<p>🌸 Você completou <strong>12 meses sem menstruar</strong>: esse é o marco da <strong>menopausa</strong>. Se algum sangramento aparecer daqui para frente, anote aqui e converse com um médico.</p>';
+      } else {
+        html += '<p class="suave">Quando completar 12 meses seguidos sem menstruar, é o marco da menopausa.</p>';
+      }
+    } else {
+      html += '<p>Você ainda não registrou nenhuma menstruação. Quando quiser, toque em <strong>“Menstruou hoje”</strong> ou anote a data da última menstruação nos Ajustes.</p>';
+    }
+  } else {
+    if(dc) html += '<p class="grande">Hoje é o <strong>dia '+dc+' do seu ciclo</strong>.</p>';
+    var prev = preverProxima(p);
+    if(prev && prev.aprendendo){
+      html += '<p>🌱 <strong>Ainda estou aprendendo seu ciclo.</strong></p>'
+        + '<p class="suave">Depois de registrar 3 ciclos completos, começo a mostrar a previsão da próxima menstruação — como uma faixa de dias, sem chutar datas antes da hora.</p>';
+    } else if(prev){
+      html += '<p>Próxima menstruação prevista entre</p>'
+        + '<p class="faixa-grande">'+fmtData(prev.de)+' e '+fmtData(prev.ate)+'</p>'
+        + '<p class="suave">É uma estimativa, feita com a média dos seus últimos '+prev.ciclosUsados+' ciclos. Seu corpo pode variar — e tudo bem.</p>';
+    }
+    if(regHoje && regHoje.sangrou){
+      html += '<p>🩸 Hoje está marcado como dia de menstruação.</p>';
+    }
+  }
+  el("cartaoHoje").innerHTML = html;
+
+  /* Lembrete de cópia de segurança */
+  var copiaHtml = "";
+  if(!p.ultimaCopia){
+    copiaHtml = '<div class="alerta">💾 <strong>Você ainda não salvou uma cópia de segurança</strong> deste perfil. Se o aparelho der problema, os registros se perdem. Salve uma cópia nos <strong>Ajustes</strong> — leva menos de um minuto.</div>';
+  } else {
+    var diasCopia = Math.floor((Date.now()-p.ultimaCopia)/86400000);
+    if(diasCopia >= 30){
+      copiaHtml = '<div class="alerta">💾 Faz <strong>'+diasCopia+' dias</strong> que você não salva uma cópia de segurança deste perfil. Salve uma nova nos <strong>Ajustes</strong>.</div>';
+    }
+  }
+  el("inicioCopia").innerHTML = copiaHtml;
+}
+
+/* ---------- Calendário ---------- */
+function renderCalendario(){
+  var p = perfilAtual(); if(!p) return;
+  var nomesMes = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+  el("calMesNome").textContent = nomesMes[calAnoMes.mes]+" de "+calAnoMes.ano;
+
+  var prev = preverProxima(p);
+  var fert = preverFertil(p, prev);
+  el("legendaFertil").classList.toggle("escondido", !fert);
+
+  var primeiro = new Date(calAnoMes.ano, calAnoMes.mes, 1);
+  var diaSemanaInicio = primeiro.getDay(); /* 0 = domingo */
+  var diasNoMes = new Date(calAnoMes.ano, calAnoMes.mes+1, 0).getDate();
+  var hoje = hojeChave();
+
+  var html = '<table class="cal"><tr><th>D</th><th>S</th><th>T</th><th>Q</th><th>Q</th><th>S</th><th>S</th></tr><tr>';
+  var col = 0;
+  for(var v=0; v<diaSemanaInicio; v++){ html += '<td><span class="dia vazio">.</span></td>'; col++; }
+  for(var d=1; d<=diasNoMes; d++){
+    var chave = chaveData(new Date(calAnoMes.ano, calAnoMes.mes, d));
+    var classes = "dia";
+    var reg = p.dias[chave];
+    if(fert && difDias(fert.de, chave)>=0 && difDias(chave, fert.ate)>=0) classes += " fertil";
+    if(prev && !prev.aprendendo && difDias(prev.de, chave)>=0 && difDias(chave, prev.ate)>=0) classes += " previsto";
+    if(reg && reg.sangrou) classes += " sangue";
+    if(chave===hoje) classes += " hoje";
+    if(chave===diaSelecionado) classes += " sel";
+    html += '<td><button type="button" class="'+classes+'" data-dia="'+chave+'">'+d+'</button></td>';
+    col++;
+    if(col===7 && d<diasNoMes){ html += '</tr><tr>'; col=0; }
+  }
+  html += '</tr></table>';
+  el("calGrade").innerHTML = html;
+  Array.prototype.forEach.call(el("calGrade").querySelectorAll("[data-dia]"), function(b){
+    b.addEventListener("click", function(){
+      diaSelecionado = b.getAttribute("data-dia");
+      trocarAba("Registrar");
+    });
+  });
+}
+
+/* ---------- Registrar ---------- */
+var fluxoSel = null;
+var sintomasSel = [];
+function montarChips(){
+  el("regSintomas").innerHTML = SINTOMAS.map(function(s){
+    return '<button type="button" class="chip" data-sintoma="'+esc(s)+'">'+esc(s)+'</button>';
+  }).join("");
+  Array.prototype.forEach.call(el("regSintomas").querySelectorAll("[data-sintoma]"), function(b){
+    b.addEventListener("click", function(){
+      var s = b.getAttribute("data-sintoma");
+      var i = sintomasSel.indexOf(s);
+      if(i>=0) sintomasSel.splice(i,1); else sintomasSel.push(s);
+      b.classList.toggle("sel", sintomasSel.indexOf(s)>=0);
+    });
+  });
+  Array.prototype.forEach.call(el("regFluxo").querySelectorAll("[data-fluxo]"), function(b){
+    b.addEventListener("click", function(){
+      fluxoSel = b.getAttribute("data-fluxo");
+      Array.prototype.forEach.call(el("regFluxo").querySelectorAll("[data-fluxo]"), function(x){
+        x.classList.toggle("sel", x.getAttribute("data-fluxo")===fluxoSel);
+      });
+    });
+  });
+}
+function renderRegistrar(chave){
+  var p = perfilAtual(); if(!p) return;
+  diaSelecionado = chave;
+  el("regData").value = chave;
+  var reg = p.dias[chave] || {};
+  el("regSangrou").checked = !!reg.sangrou;
+  el("regFluxoBloco").classList.toggle("escondido", !reg.sangrou);
+  fluxoSel = reg.fluxo || null;
+  Array.prototype.forEach.call(el("regFluxo").querySelectorAll("[data-fluxo]"), function(x){
+    x.classList.toggle("sel", x.getAttribute("data-fluxo")===fluxoSel);
+  });
+  sintomasSel = Array.isArray(reg.sintomas) ? reg.sintomas.slice() : [];
+  Array.prototype.forEach.call(el("regSintomas").querySelectorAll("[data-sintoma]"), function(x){
+    x.classList.toggle("sel", sintomasSel.indexOf(x.getAttribute("data-sintoma"))>=0);
+  });
+  el("regHumor").value = reg.humor || "";
+  var temDor = (typeof reg.dor === "number");
+  el("regSemDor").checked = !temDor;
+  el("regDor").value = temDor ? reg.dor : 0;
+  el("regDorValor").textContent = temDor ? reg.dor : 0;
+  el("regNota").value = reg.nota || "";
+  el("msgRegistro").textContent = "";
+}
+function salvarRegistro(){
+  var p = perfilAtual(); if(!p) return;
+  var chave = el("regData").value;
+  if(!chave){ el("msgRegistro").innerHTML = '<span class="erro">Escolha um dia.</span>'; return; }
+  var sangrou = el("regSangrou").checked;
+  var reg = {
+    sangrou: sangrou,
+    fluxo: sangrou ? (fluxoSel || "medio") : null,
+    sintomas: sintomasSel.slice(),
+    humor: el("regHumor").value || "",
+    dor: el("regSemDor").checked ? null : Number(el("regDor").value),
+    nota: el("regNota").value.trim()
+  };
+  if(!reg.sangrou && !reg.sintomas.length && !reg.humor && reg.dor===null && !reg.nota){
+    delete p.dias[chave];
+  } else {
+    p.dias[chave] = reg;
+  }
+  salvarEstado();
+  diaSelecionado = chave;
+  el("msgRegistro").innerHTML = '<span class="ok">✅ Registro de '+fmtData(chave)+' salvo.</span>';
+}
+
+/* ---------- Histórico ---------- */
+function renderHistorico(){
+  var p = perfilAtual(); if(!p) return;
+  var seqs = sequenciasMenstruacao(p.dias);
+  var tam = tamanhosCiclo(p.dias);
+  var html = "";
+  if(!seqs.length){
+    html = '<div class="cartao"><p>Ainda não há menstruações registradas. Quando registrar, o histórico aparece aqui.</p></div>';
+  } else {
+    var mediaCiclo = tam.length ? Math.round(mediaPonderada(ciclosValidos(tam))*10)/10 : null;
+    var mediaDur = Math.round(seqs.reduce(function(a,s){return a+s.dias;},0)/seqs.length*10)/10;
+    html += '<div class="cartao">';
+    if(p.fase!=="menopausa" && mediaCiclo) html += '<p>Duração média do ciclo: <strong>'+mediaCiclo+' dias</strong></p>';
+    if(tam.length) html += '<p>Ciclos variaram entre <strong>'+Math.min.apply(null,tam)+'</strong> e <strong>'+Math.max.apply(null,tam)+'</strong> dias.</p>';
+    html += '<p>Duração média da menstruação: <strong>'+mediaDur+' dias</strong></p>';
+    html += '<p class="suave">Na adolescência, o ciclo normal é de 21 a 45 dias e a menstruação dura de 3 a 7 dias. Com o tempo, o ciclo costuma ficar mais regular.</p>';
+    html += '</div>';
+    html += '<h3>Menstruações registradas</h3><ul class="lista-simples">';
+    seqs.slice().reverse().forEach(function(s){
+      html += '<li>🩸 '+fmtDataCurta(s.inicio)+' a '+fmtDataCurta(s.fim)+' — '+s.dias+' '+(s.dias===1?"dia":"dias")+'</li>';
+    });
+    html += '</ul>';
+  }
+  var totalDias = Object.keys(p.dias).length;
+  html += '<p class="suave">Total de dias com algum registro: '+totalDias+'.</p>';
+  el("historicoConteudo").innerHTML = html;
+}
+
+/* ---------- Aprender ---------- */
+function renderAprender(){
+  var p = perfilAtual(); if(!p) return;
+  var textos = {
+    menarca:
+      '<div class="cartao"><h3>🌱 A menarca — a primeira menstruação</h3>'
+      + '<p>A menarca é a primeira menstruação. Ela costuma chegar entre os 9 e os 15 anos.</p>'
+      + '<p>Nos primeiros anos, é <strong>normal o ciclo ser irregular</strong>: ele ainda está aprendendo o próprio ritmo. Nessa fase, um ciclo normal tem de <strong>21 a 45 dias</strong>, e a menstruação dura de <strong>3 a 7 dias</strong>.</p>'
+      + '<p>Cólica leve, seios sensíveis e mudanças de humor podem acompanhar. Um banho morno, uma bolsa de água quente e descanso ajudam.</p></div>',
+    ciclos:
+      '<div class="cartao"><h3>🔄 O ciclo menstrual</h3>'
+      + '<p>O ciclo começa no primeiro dia da menstruação e vai até o dia anterior à próxima. Em adultas, costuma durar entre 21 e 35 dias, mas cada corpo tem seu ritmo.</p>'
+      + '<p>Registrar fluxo, sintomas e humor ajuda a perceber padrões: quando a cólica costuma vir, como o sono muda, e quando a próxima menstruação deve chegar.</p>'
+      + '<p>A previsão deste aplicativo é uma <strong>estimativa</strong> — não é um método para evitar gravidez.</p></div>',
+    menopausa:
+      '<div class="cartao"><h3>🌸 Perimenopausa e menopausa</h3>'
+      + '<p>A perimenopausa é a fase de transição: os ciclos ficam irregulares e podem aparecer ondas de calor, insônia e mudanças de humor.</p>'
+      + '<p>A <strong>menopausa</strong> é confirmada quando passam <strong>12 meses seguidos sem menstruar</strong>. Depois desse marco, a fase é chamada de pós-menopausa.</p>'
+      + '<p>Registrar os sintomas ajuda você e seu médico a cuidarem melhor dessa fase.</p></div>'
+  };
+  var sinais =
+    '<div class="cartao"><h3>💛 Sinais de alerta — vale conversar com um médico</h3><ul>'
+    + '<li>Fluxo tão forte que <strong>encharca um absorvente em 1 hora</strong>, por várias horas seguidas.</li>'
+    + '<li><strong>Dor que impede</strong> as atividades do dia a dia.</li>'
+    + '<li><strong>Mais de 90 dias sem menstruar</strong>, fora da menopausa (e sem explicação conhecida, como gravidez ou amamentação).</li>'
+    + '<li>Menstruação com <strong>8 dias ou mais</strong> na adolescência.</li>'
+    + '<li>Primeira menstruação que <strong>não chegou até os 15 anos</strong>.</li>'
+    + '<li><strong>Qualquer sangramento depois de 12 meses sem menstruar</strong> (depois da menopausa) — mesmo pouquinho, mesmo uma só vez, mesmo só uma borra rosa ou marrom.</li>'
+    + '</ul><p class="suave">Estes sinais não são diagnóstico. São um lembrete carinhoso para procurar um profissional de saúde.</p></div>';
+  var privacidade =
+    '<div class="cartao"><h3>🔒 Sua privacidade</h3>'
+    + '<p>Tudo o que você registra fica <strong>somente neste aparelho</strong>. Este aplicativo não tem conta, não envia nada para a internet e não tem propaganda.</p>'
+    + '<p>Para não perder seus registros, salve uma <strong>cópia de segurança</strong> de tempos em tempos, nos Ajustes do perfil.</p></div>';
+  el("aprenderConteudo").innerHTML = textos[p.fase] + sinais + privacidade
+    + '<div class="aviso-fixo">As informações desta página são educativas e gerais. Elas não substituem a orientação de um médico.</div>';
+}
+
+/* ---------- Ajustes ---------- */
+function renderAjustes(){
+  var p = perfilAtual(); if(!p) return;
+  el("ajNome").value = p.nome;
+  el("ajFase").value = p.fase;
+  el("ajAno").value = p.anoNascimento || "";
+  el("ajReposicao").checked = !!p.reposicao;
+  el("ajFertil").checked = !!p.janelaFertil;
+  el("ajUltima").value = p.ultimaMenstruacaoManual || "";
+  el("ajPin").value = "";
+  el("msgAjustes").textContent = "";
+  el("msgPin").textContent = "";
+  el("msgCopia").textContent = "";
+  atualizarBlocosAjustes();
+  el("infoUltimaCopia").textContent = p.ultimaCopia
+    ? "Última cópia salva em " + new Date(p.ultimaCopia).toLocaleDateString("pt-BR") + "."
+    : "Você ainda não salvou nenhuma cópia deste perfil.";
+}
+function atualizarBlocosAjustes(){
+  var fase = el("ajFase").value;
+  el("ajAnoBloco").classList.toggle("escondido", fase!=="menarca");
+  el("ajReposicaoBloco").classList.toggle("escondido", fase!=="menopausa");
+  el("ajFertilBloco").classList.toggle("escondido", fase!=="ciclos");
+  el("ajUltimaBloco").classList.toggle("escondido", fase!=="menopausa");
+}
+
+/* ---------- Cópia: baixar e restaurar ---------- */
+function baixarCopia(perfil){
+  var dados = exportarPerfil(perfil);
+  var blob = new Blob([JSON.stringify(dados, null, 2)], { type:"application/json" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = "ciclos-copia-" + perfil.nome.replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase() + "-" + hojeChave() + ".json";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+  perfil.ultimaCopia = Date.now();
+  salvarEstado();
+}
+function lerArquivoCopia(file, aoLer, aoErrar){
+  var leitor = new FileReader();
+  leitor.onload = function(){
+    try{
+      var obj = JSON.parse(String(leitor.result));
+      aoLer(importarPerfil(obj));
+    }catch(e){
+      aoErrar(e && e.message ? e.message : "Não consegui ler este arquivo.");
+    }
+  };
+  leitor.onerror = function(){ aoErrar("Não consegui ler este arquivo."); };
+  leitor.readAsText(file);
+}
+
+/* ---------- Eventos ---------- */
+function iniciar(){
+  if("serviceWorker" in navigator){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  }
+  if(navigator.storage && navigator.storage.persist){
+    navigator.storage.persist().catch(function(){});
+  }
+
+  /* Cores do novo perfil */
+  el("novasCores").innerHTML = CORES.map(function(c, i){
+    return '<button type="button" class="cor-opcao'+(i===0?" sel":"")+'" data-cor="'+c+'" style="background:'+c+'" aria-label="Cor '+(i+1)+'"></button>';
+  }).join("");
+  Array.prototype.forEach.call(el("novasCores").querySelectorAll("[data-cor]"), function(b){
+    b.addEventListener("click", function(){
+      corNovaSelecionada = b.getAttribute("data-cor");
+      Array.prototype.forEach.call(el("novasCores").querySelectorAll("[data-cor]"), function(x){
+        x.classList.toggle("sel", x.getAttribute("data-cor")===corNovaSelecionada);
+      });
+    });
+  });
+
+  el("novaFase").addEventListener("change", function(){
+    el("campoAnoNasc").classList.toggle("escondido", this.value!=="menarca");
+    el("campoReposicao").classList.toggle("escondido", this.value!=="menopausa");
+  });
+  el("novoOutra").addEventListener("change", function(){
+    el("campoConsentimento").classList.toggle("escondido", !this.checked);
+  });
+
+  el("btnCriarPerfil").addEventListener("click", function(){
+    var erro = el("erroNovoPerfil");
+    function falhar(msg){ erro.textContent = msg; erro.classList.remove("escondido"); }
+    var nome = el("novoNome").value.trim();
+    if(!nome){ falhar("Escreva o nome da pessoa."); return; }
+    var outra = el("novoOutra").checked;
+    if(outra && !el("novoConsentimento").checked){
+      falhar("Para acompanhar outra pessoa, é preciso confirmar: esta pessoa sabe e concorda.");
+      return;
+    }
+    var pin = el("novoPin").value.trim();
+    if(pin && !/^\d{4}$/.test(pin)){ falhar("O código precisa ter exatamente 4 números (ou deixe vazio)."); return; }
+    var p = novoPerfilBase();
+    p.nome = nome;
+    p.fase = el("novaFase").value;
+    p.cor = corNovaSelecionada;
+    p.outraPessoa = outra;
+    p.consentimento = outra ? el("novoConsentimento").checked : true;
+    p.pin = pin;
+    if(p.fase==="menarca"){
+      var ano = parseInt(el("novoAno").value, 10);
+      p.anoNascimento = (!isNaN(ano) && ano>=1930 && ano<=2026) ? ano : null;
+    }
+    if(p.fase==="menopausa") p.reposicao = el("novaReposicao").checked;
+    estado.perfis.push(p);
+    salvarEstado();
+    el("novoNome").value = ""; el("novoPin").value = "";
+    el("novoOutra").checked = false; el("novoConsentimento").checked = false;
+    el("campoConsentimento").classList.add("escondido");
+    erro.classList.add("escondido");
+    abrirPerfil(p.id);
+  });
+
+  el("btnImportarLista").addEventListener("click", function(){ el("arquivoImportarLista").click(); });
+  el("arquivoImportarLista").addEventListener("change", function(){
+    var f = this.files && this.files[0];
+    this.value = "";
+    if(!f) return;
+    lerArquivoCopia(f, function(perfilImportado){
+      if(perfilImportado.outraPessoa && !perfilImportado.consentimento){
+        el("msgImportarLista").innerHTML = '<span class="erro">Esta cópia é de um perfil de outra pessoa sem o consentimento registrado. Por segurança, ela não foi restaurada.</span>';
+        return;
+      }
+      estado.perfis.push(perfilImportado);
+      salvarEstado();
+      renderListaPerfis();
+      el("msgImportarLista").innerHTML = '<span class="ok">✅ Perfil de '+esc(perfilImportado.nome)+' restaurado.</span>';
+    }, function(msg){
+      el("msgImportarLista").innerHTML = '<span class="erro">'+esc(msg)+'</span>';
+    });
+  });
+
+  /* PIN */
+  el("btnPinOk").addEventListener("click", function(){
+    var p = null;
+    estado.perfis.forEach(function(x){ if(x.id===pinPendenteId) p=x; });
+    if(p && el("pinEntrada").value === p.pin){
+      abrirPerfil(p.id);
+    } else {
+      el("pinErro").classList.remove("escondido");
+    }
+  });
+  el("btnPinCancelar").addEventListener("click", function(){
+    el("modalPin").classList.add("escondido");
+    pinPendenteId = null;
+  });
+
+  /* Sair — fixo em todas as telas */
+  el("btnSair").addEventListener("click", function(){
+    if(perfilAtualId){ mostrarPerfis(); }
+    else { window.scrollTo(0,0); }
+  });
+
+  /* Abas */
+  Array.prototype.forEach.call(el("navAbas").querySelectorAll("button"), function(b){
+    b.addEventListener("click", function(){ trocarAba(b.getAttribute("data-aba")); });
+  });
+
+  /* Início */
+  el("btnMenstruouHoje").addEventListener("click", function(){
+    var p = perfilAtual(); if(!p) return;
+    var hoje = hojeChave();
+    var reg = p.dias[hoje] || { sangrou:false, fluxo:null, sintomas:[], humor:"", dor:null, nota:"" };
+    reg.sangrou = !reg.sangrou;
+    if(reg.sangrou && !reg.fluxo) reg.fluxo = "medio";
+    if(!reg.sangrou) reg.fluxo = null;
+    if(!reg.sangrou && !reg.sintomas.length && !reg.humor && reg.dor===null && !reg.nota) delete p.dias[hoje];
+    else p.dias[hoje] = reg;
+    salvarEstado();
+    renderInicio();
+  });
+  el("btnRegistrarHoje").addEventListener("click", function(){
+    diaSelecionado = hojeChave();
+    trocarAba("Registrar");
+  });
+
+  /* Calendário */
+  el("calAnt").addEventListener("click", function(){
+    calAnoMes.mes--; if(calAnoMes.mes<0){ calAnoMes.mes=11; calAnoMes.ano--; }
+    renderCalendario();
+  });
+  el("calProx").addEventListener("click", function(){
+    calAnoMes.mes++; if(calAnoMes.mes>11){ calAnoMes.mes=0; calAnoMes.ano++; }
+    renderCalendario();
+  });
+
+  /* Registrar */
+  montarChips();
+  el("regData").addEventListener("change", function(){ renderRegistrar(this.value); });
+  el("regSangrou").addEventListener("change", function(){
+    el("regFluxoBloco").classList.toggle("escondido", !this.checked);
+  });
+  el("regDor").addEventListener("input", function(){
+    el("regDorValor").textContent = this.value;
+    if(el("regSemDor").checked){ el("regSemDor").checked = false; }
+  });
+  el("regSemDor").addEventListener("change", function(){
+    if(this.checked){ el("regDorValor").textContent = 0; el("regDor").value = 0; }
+  });
+  el("btnSalvarRegistro").addEventListener("click", salvarRegistro);
+  el("btnApagarRegistro").addEventListener("click", function(){
+    var p = perfilAtual(); if(!p) return;
+    var chave = el("regData").value;
+    if(chave && p.dias[chave]){
+      delete p.dias[chave];
+      salvarEstado();
+      renderRegistrar(chave);
+      el("msgRegistro").innerHTML = '<span class="ok">Registro de '+fmtData(chave)+' apagado.</span>';
+    }
+  });
+
+  /* Ajustes */
+  el("ajFase").addEventListener("change", atualizarBlocosAjustes);
+  el("btnSalvarAjustes").addEventListener("click", function(){
+    var p = perfilAtual(); if(!p) return;
+    var nome = el("ajNome").value.trim();
+    if(!nome){ el("msgAjustes").innerHTML = '<span class="erro">O nome não pode ficar vazio.</span>'; return; }
+    p.nome = nome;
+    p.fase = el("ajFase").value;
+    var ano = parseInt(el("ajAno").value, 10);
+    p.anoNascimento = (p.fase==="menarca" && !isNaN(ano) && ano>=1930 && ano<=2026) ? ano : (p.fase==="menarca" ? p.anoNascimento : null);
+    p.reposicao = (p.fase==="menopausa") ? el("ajReposicao").checked : false;
+    p.janelaFertil = (p.fase==="ciclos") ? el("ajFertil").checked : false;
+    p.ultimaMenstruacaoManual = (p.fase==="menopausa" && el("ajUltima").value) ? el("ajUltima").value : null;
+    salvarEstado();
+    el("perfilTitulo").innerHTML = '<span class="bolinha" style="background:'+p.cor+';display:inline-block;vertical-align:middle;margin-right:.4rem"></span>' + esc(p.nome) + ' <span class="suave" style="font-size:1rem">• ' + NOMES_FASE[p.fase] + '</span>';
+    el("msgAjustes").innerHTML = '<span class="ok">✅ Ajustes salvos.</span>';
+  });
+  el("btnSalvarPin").addEventListener("click", function(){
+    var p = perfilAtual(); if(!p) return;
+    var pin = el("ajPin").value.trim();
+    if(pin && !/^\d{4}$/.test(pin)){
+      el("msgPin").innerHTML = '<span class="erro">O código precisa ter exatamente 4 números (ou deixe vazio para remover).</span>';
+      return;
+    }
+    p.pin = pin;
+    salvarEstado();
+    el("msgPin").innerHTML = '<span class="ok">'+(pin ? "✅ Código salvo." : "✅ Código removido.")+'</span>';
+  });
+  el("btnExportar").addEventListener("click", function(){
+    var p = perfilAtual(); if(!p) return;
+    baixarCopia(p);
+    renderAjustes();
+    el("msgCopia").innerHTML = '<span class="ok">✅ Cópia salva. Guarde o arquivo em um lugar seguro.</span>';
+  });
+  el("btnImportarPerfil").addEventListener("click", function(){ el("arquivoImportarPerfil").click(); });
+  el("arquivoImportarPerfil").addEventListener("change", function(){
+    var f = this.files && this.files[0];
+    this.value = "";
+    var p = perfilAtual(); if(!f || !p) return;
+    if(!window.confirm("Restaurar esta cópia vai substituir os registros atuais do perfil de "+p.nome+". Continuar?")) return;
+    lerArquivoCopia(f, function(importado){
+      p.dias = importado.dias;
+      p.fase = importado.fase;
+      p.anoNascimento = importado.anoNascimento;
+      p.reposicao = importado.reposicao;
+      p.janelaFertil = importado.janelaFertil;
+      p.ultimaMenstruacaoManual = importado.ultimaMenstruacaoManual;
+      salvarEstado();
+      renderAjustes();
+      el("msgCopia").innerHTML = '<span class="ok">✅ Cópia restaurada neste perfil.</span>';
+    }, function(msg){
+      el("msgCopia").innerHTML = '<span class="erro">'+esc(msg)+'</span>';
+    });
+  });
+  el("btnApagarPerfil").addEventListener("click", function(){
+    var p = perfilAtual(); if(!p) return;
+    if(!window.confirm("Apagar o perfil de "+p.nome+" e TODOS os registros dele? Isso não tem volta. Se quiser, salve uma cópia antes.")) return;
+    estado.perfis = estado.perfis.filter(function(x){ return x.id !== p.id; });
+    salvarEstado();
+    mostrarPerfis();
+  });
+
+  mostrarPerfis();
+}
+
+if(typeof document !== "undefined"){
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar);
+  else iniciar();
+}
+</script>
+</body>
+</html>
