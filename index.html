@@ -13,7 +13,7 @@
     color-scheme:light;
     --roxo:#7b5ea7; --roxo-escuro:#5b4385; --lilas:#efe8f8; --lilas-medio:#d9c8f0;
     --fundo:#faf7fd; --cartao:#ffffff; --texto:#33302e; --texto-suave:#6f6a75;
-    --sangue:#c05a7e; --sangue-claro:#f6dde6; --sangue-texto:#ffffff; --previsto:#b79ce0; --fertil:#7fb69e;
+    --sangue:#a84c70; --sangue-claro:#f6dde6; --sangue-texto:#ffffff; --previsto:#b79ce0; --fertil:#7fb69e;
     --fertil-fundo:#dcefe6; --fertil-texto:#2f6b52;
     --alerta-fundo:#fdf3e3; --alerta-borda:#e8c987; --alerta-texto:#8a6414; --perigo:#b3543f;
   }
@@ -187,6 +187,7 @@
     <div class="aba-pagina" id="paginaInicio">
       <div id="inicioAlertas"></div>
       <div class="cartao" id="cartaoHoje"></div>
+      <div id="inicioPergunta"></div>
       <button class="btn btn-sangue" id="btnMenstruouHoje" type="button">🩸 Menstruou hoje</button>
       <button class="btn btn-claro" id="btnRegistrarHoje" type="button">✏️ Registrar como foi hoje</button>
       <div id="inicioCopia"></div>
@@ -223,8 +224,9 @@
         <div class="fluxo-opcoes" id="regFluxo">
           <button type="button" class="chip" data-fluxo="pouco">Pouco</button>
           <button type="button" class="chip" data-fluxo="medio">Médio</button>
-          <button type="button" class="chip" data-fluxo="muito">Muito</button>
+          <button type="button" class="chip" data-fluxo="muito forte">Muito forte</button>
         </div>
+        <p class="suave">Fluxo <strong>muito forte</strong>: troca a cada 1–2 horas, vaza na roupa ou precisa de 2 absorventes.</p>
       </div>
       <label>Sintomas</label>
       <div class="chips" id="regSintomas"></div>
@@ -305,6 +307,7 @@
       <h3>Cópia de segurança deste perfil</h3>
       <p class="suave" id="infoUltimaCopia"></p>
       <button class="btn" id="btnExportar" type="button">💾 Salvar cópia (baixar arquivo)</button>
+      <p class="suave">⚠️ O arquivo não tem senha. Guarde num lugar só seu.</p>
       <input type="file" id="arquivoImportarPerfil" accept=".json,application/json" class="escondido">
       <button class="btn btn-claro" id="btnImportarPerfil" type="button">📂 Restaurar cópia neste perfil</button>
       <p id="msgCopia"></p>
@@ -374,7 +377,7 @@ function carregarEstado(){
     return est;
   }catch(e){ return novoEstado(); }
 }
-function salvarEstado(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(estado)); }catch(e){} }
+function salvarEstado(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(estado)); return true; }catch(e){ return false; } }
 var estado = carregarEstado();
 var perfilAtualId = null;
 function perfilAtual(){
@@ -389,6 +392,7 @@ function novoPerfilBase(){
     outraPessoa:false, consentimento:false,
     anoNascimento:null, reposicao:false, janelaFertil:false,
     ultimaMenstruacaoManual:null, ultimaCopia:null,
+    ciclosConfirmados:[], alertaMenoDispensadoAte:null,
     criadoEm: Date.now(), dias:{}
   };
 }
@@ -433,6 +437,49 @@ function ciclosValidos(tam){
   var filtrados = tam.filter(function(v){ return v <= 2*mediana; });
   return filtrados.length ? filtrados : tam.slice();
 }
+/* Mediana de uma lista de números. */
+function mediana(valores){
+  var ordenado = valores.slice().sort(function(a,b){ return a-b; });
+  var meio = Math.floor(ordenado.length/2);
+  return ordenado.length % 2 ? ordenado[meio] : (ordenado[meio-1]+ordenado[meio])/2;
+}
+/* Ciclos com identidade: [{inicio, proximoInicio, tamanho, longo}].
+   "longo" = maior que o dobro da mediana (provável esquecimento de marcar). */
+function ciclosDetalhados(perfil){
+  var seqs = sequenciasMenstruacao(perfil.dias);
+  var ciclos = [];
+  for(var i=1;i<seqs.length;i++){
+    ciclos.push({ inicio: seqs[i-1].inicio, proximoInicio: seqs[i].inicio, tamanho: difDias(seqs[i-1].inicio, seqs[i].inicio), longo:false });
+  }
+  if(ciclos.length >= 2){
+    var med = mediana(ciclos.map(function(c){ return c.tamanho; }));
+    ciclos.forEach(function(c){ c.longo = c.tamanho > 2*med; });
+  }
+  return ciclos;
+}
+/* Tamanhos que entram na previsão: os normais + os longos confirmados pela pessoa. */
+function tamanhosValidos(perfil){
+  var conf = Array.isArray(perfil.ciclosConfirmados) ? perfil.ciclosConfirmados : [];
+  return ciclosDetalhados(perfil).filter(function(c){
+    return !c.longo || conf.indexOf(c.inicio) >= 0;
+  }).map(function(c){ return c.tamanho; });
+}
+/* Primeiro intervalo longo ainda sem resposta (pergunta "esqueceu de marcar?"). */
+function perguntaCicloLongo(perfil){
+  if(perfil.fase==="menopausa") return null;
+  var conf = Array.isArray(perfil.ciclosConfirmados) ? perfil.ciclosConfirmados : [];
+  var ciclos = ciclosDetalhados(perfil);
+  for(var i=0;i<ciclos.length;i++){
+    if(ciclos[i].longo && conf.indexOf(ciclos[i].inicio) < 0){
+      return { de: ciclos[i].inicio, ate: ciclos[i].proximoInicio, tamanho: ciclos[i].tamanho };
+    }
+  }
+  return null;
+}
+/* Fluxo forte: o valor novo ("muito forte") e o antigo ("muito") são o mesmo nível. */
+function fluxoForte(reg){
+  return !!reg && (reg.fluxo==="muito forte" || reg.fluxo==="muito");
+}
 function janelaFertilVisivel(perfil){
   return perfil.fase==="ciclos" && !!perfil.janelaFertil;
 }
@@ -443,7 +490,7 @@ function preverProxima(perfil){
   if(perfil.fase==="menopausa") return null;
   var seqs = sequenciasMenstruacao(perfil.dias);
   if(!seqs.length) return { aprendendo:true, semRegistro:true };
-  var tam = ciclosValidos(tamanhosCiclo(perfil.dias));
+  var tam = tamanhosValidos(perfil);
   if(tam.length < 3) return { aprendendo:true, ciclos:tam.length };
   var media = mediaPonderada(tam);
   var maiorVariacao = 0;
@@ -458,6 +505,16 @@ function preverProxima(perfil){
     media: Math.round(media*10)/10,
     ciclosUsados: tam.length
   };
+}
+/* Atraso: hoje já passou do fim da faixa prevista e nenhuma menstruação nova
+   foi registrada (se fosse, a previsão já nasceria dela). Retorna {dias, de, ate} ou null. */
+function infoAtraso(perfil){
+  if(perfil.fase==="menopausa") return null;
+  var prev = preverProxima(perfil);
+  if(!prev || prev.aprendendo) return null;
+  var d = difDias(prev.ate, hojeChave());
+  if(d <= 0) return null;
+  return { dias: d, de: prev.de, ate: prev.ate };
 }
 /* Janela fértil estimada (só existe se visível e houver previsão). */
 function preverFertil(perfil, prev){
@@ -488,6 +545,35 @@ function diaDoCiclo(perfil){
   var d = difDias(ultimoInicio, hojeChave());
   if(d < 0) return null;
   return d+1;
+}
+
+/* Sangramento pós-marco da menopausa: devolve o início do sangramento mais
+   recente ocorrido depois de completados 12 meses sem menstruar (ou null).
+   Depois do marco, QUALQUER sangramento novo conta — não só o primeiro. */
+function sangramentoPosMarco(perfil){
+  if(perfil.fase!=="menopausa") return null;
+  var seqs = sequenciasMenstruacao(perfil.dias);
+  var marco = null;
+  for(var i=1;i<seqs.length;i++){
+    if(difDias(seqs[i-1].fim, seqs[i].inicio) >= 365){ marco = somaDias(seqs[i-1].fim, 365); break; }
+  }
+  if(perfil.ultimaMenstruacaoManual){
+    var m2 = somaDias(perfil.ultimaMenstruacaoManual, 365);
+    var temApos = seqs.some(function(s){ return difDias(m2, s.inicio) >= 0; });
+    if(temApos && (!marco || difDias(m2, marco) > 0)) marco = m2;
+  }
+  if(!marco) return null;
+  var ultimo = null;
+  seqs.forEach(function(s){ if(difDias(marco, s.inicio) >= 0) ultimo = s.inicio; });
+  return ultimo;
+}
+/* O alerta pós-marco está visível? Some quando a pessoa dispensa ("já conversei
+   com o médico") e volta se um NOVO sangramento pós-marco for registrado. */
+function alertaMenoAtivo(perfil){
+  var u = sangramentoPosMarco(perfil);
+  if(!u) return false;
+  if(perfil.alertaMenoDispensadoAte && difDias(perfil.alertaMenoDispensadoAte, u) <= 0) return false;
+  return true;
 }
 
 /* ================= Alertas suaves =================
@@ -525,30 +611,25 @@ function alertasDoPerfil(perfil){
       if(ult.dias > 7){
         alertas.push("A última menstruação durou "+ult.dias+" dias. Menstruações muito longas merecem uma conversa com um médico.");
       }
-      /* Fluxo muito forte: 3 dias ou mais de fluxo "muito" na mesma menstruação. */
-      var diasMuito = 0;
-      Object.keys(perfil.dias).forEach(function(k){
-        var reg = perfil.dias[k];
-        if(reg && reg.sangrou && reg.fluxo==="muito" && difDias(ult.inicio, k)>=0 && difDias(k, ult.fim)>=0) diasMuito++;
-      });
-      if(diasMuito >= 3){
-        alertas.push("Na última menstruação, o fluxo foi marcado como muito forte em "+diasMuito+" dias. Se você precisa trocar o absorvente a cada 1 hora, por várias horas seguidas, procure um médico sem esperar.");
-      }
+    }
+  }
+
+  /* Fluxo muito forte (NHS/CDC): basta UM dia "muito forte" na última
+     menstruação — vale para as fases ciclos e menarca. */
+  if((perfil.fase==="ciclos" || perfil.fase==="menarca") && seqs.length){
+    var ultSeqF = seqs[seqs.length-1];
+    var temForte = Object.keys(perfil.dias).some(function(k){
+      var reg = perfil.dias[k];
+      return reg && reg.sangrou && fluxoForte(reg) && difDias(ultSeqF.inicio, k)>=0 && difDias(k, ultSeqF.fim)>=0;
+    });
+    if(temForte){
+      alertas.push("Na última menstruação, houve um dia de fluxo muito forte. Se você encharca um ou mais absorventes a cada hora, por várias horas seguidas, procure atendimento médico.");
     }
   }
 
   if(perfil.fase==="menopausa"){
     /* Sangramento depois de 12 meses (ou mais) sem menstruar? */
-    var houveNovo = false;
-    for(var i=1;i<seqs.length;i++){
-      if(difDias(seqs[i-1].fim, seqs[i].inicio) >= 365) houveNovo = true;
-    }
-    if(perfil.ultimaMenstruacaoManual){
-      for(var j=0;j<seqs.length;j++){
-        if(difDias(perfil.ultimaMenstruacaoManual, seqs[j].inicio) >= 365) houveNovo = true;
-      }
-    }
-    if(houveNovo){
+    if(alertaMenoAtivo(perfil)){
       var txt = "Você registrou um sangramento depois de completar 12 meses sem menstruar. É importante conversar com um médico para conferir, mesmo que tenha sido pouquinho, uma única vez, ou só uma borra rosa ou marrom.";
       if(perfil.reposicao) txt += " Nos primeiros meses de reposição hormonal, um sangramento pode acontecer — mesmo assim, o médico deve saber.";
       alertas.push(txt);
@@ -570,6 +651,8 @@ function exportarPerfil(perfil){
       anoNascimento: perfil.anoNascimento, reposicao: !!perfil.reposicao,
       janelaFertil: !!perfil.janelaFertil,
       ultimaMenstruacaoManual: perfil.ultimaMenstruacaoManual,
+      ciclosConfirmados: Array.isArray(perfil.ciclosConfirmados) ? perfil.ciclosConfirmados : [],
+      alertaMenoDispensadoAte: (typeof perfil.alertaMenoDispensadoAte === "string") ? perfil.alertaMenoDispensadoAte : null,
       dias: perfil.dias
     }
   };
@@ -596,7 +679,21 @@ function importarPerfil(obj){
   perfil.reposicao = !!p.reposicao;
   perfil.janelaFertil = !!p.janelaFertil;
   perfil.ultimaMenstruacaoManual = (typeof p.ultimaMenstruacaoManual === "string") ? p.ultimaMenstruacaoManual : null;
-  perfil.dias = p.dias;
+  perfil.ciclosConfirmados = Array.isArray(p.ciclosConfirmados)
+    ? p.ciclosConfirmados.filter(function(k){ return typeof k === "string" && /^\d{4}-\d{2}-\d{2}$/.test(k); })
+    : [];
+  perfil.alertaMenoDispensadoAte = (typeof p.alertaMenoDispensadoAte === "string" && /^\d{4}-\d{2}-\d{2}$/.test(p.alertaMenoDispensadoAte)) ? p.alertaMenoDispensadoAte : null;
+  /* Só entram dias com chave no formato AAAA-MM-DD e valor objeto;
+     os demais são descartados e contados em perfil.diasIgnorados. */
+  var diasValidos = {};
+  var ignorados = 0;
+  Object.keys(p.dias).forEach(function(k){
+    var v = p.dias[k];
+    if(/^\d{4}-\d{2}-\d{2}$/.test(k) && v && typeof v === "object" && !Array.isArray(v)) diasValidos[k] = v;
+    else ignorados++;
+  });
+  perfil.dias = diasValidos;
+  perfil.diasIgnorados = ignorados;
   return perfil;
 }
 </script>
@@ -604,6 +701,8 @@ function importarPerfil(obj){
 "use strict";
 /* ================= Interface ================= */
 function el(id){ return document.getElementById(id); }
+var MSG_FALHA_SALVAR = "Não consegui salvar neste aparelho. Salve uma cópia de segurança agora.";
+function htmlFalhaSalvar(){ return '<span class="erro">⚠️ '+MSG_FALHA_SALVAR+'</span>'; }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 
 var corNovaSelecionada = CORES[0];
@@ -688,9 +787,21 @@ function renderInicio(){
   var p = perfilAtual(); if(!p) return;
   var hoje = hojeChave();
   var alertas = alertasDoPerfil(p);
-  el("inicioAlertas").innerHTML = alertas.map(function(a){
+  var alertasHtml = alertas.map(function(a){
     return '<div class="alerta"><strong>💛 Vale conversar com um médico:</strong><br>'+esc(a)+'</div>';
   }).join("");
+  if(p.fase==="menopausa" && alertaMenoAtivo(p)){
+    alertasHtml += '<button type="button" class="btn btn-claro" id="btnDispensarMeno">Já conversei com o médico</button>';
+  }
+  el("inicioAlertas").innerHTML = alertasHtml;
+  var btnDisp = el("btnDispensarMeno");
+  if(btnDisp){
+    btnDisp.addEventListener("click", function(){
+      p.alertaMenoDispensadoAte = sangramentoPosMarco(p);
+      salvarEstado();
+      renderInicio();
+    });
+  }
 
   var html = "";
   var regHoje = p.dias[hoje];
@@ -711,7 +822,11 @@ function renderInicio(){
   } else {
     if(dc) html += '<p class="grande">Hoje é o <strong>dia '+dc+' do seu ciclo</strong>.</p>';
     var prev = preverProxima(p);
-    if(prev && prev.aprendendo){
+    var atraso = infoAtraso(p);
+    if(atraso){
+      html += '<p class="grande">⏰ Sua menstruação está <strong>'+atraso.dias+' '+(atraso.dias===1?"dia":"dias")+' depois da faixa prevista</strong>.</p>'
+        + '<p>Atrasos acontecem; se passar de 90 dias, vale conversar com um médico.</p>';
+    } else if(prev && prev.aprendendo){
       html += '<p>🌱 <strong>Ainda estou aprendendo seu ciclo.</strong></p>'
         + '<p class="suave">Depois de registrar 3 ciclos completos, começo a mostrar a previsão da próxima menstruação — como uma faixa de dias, sem chutar datas antes da hora.</p>';
     } else if(prev){
@@ -724,6 +839,33 @@ function renderInicio(){
     }
   }
   el("cartaoHoje").innerHTML = html;
+
+  /* Pergunta do ciclo longo: "esqueceu de marcar?" (uma vez por intervalo) */
+  var perg = perguntaCicloLongo(p);
+  var pergHtml = "";
+  if(perg){
+    pergHtml = '<div class="cartao"><p>🗓️ Entre <strong>'+fmtData(perg.de)+'</strong> e <strong>'+fmtData(perg.ate)+'</strong> passou bastante tempo. Esqueceu de marcar alguma menstruação?</p>'
+      + '<button type="button" class="btn btn-claro" id="btnPergVouMarcar">Vou marcar</button>'
+      + '<button type="button" class="btn btn-claro" id="btnPergFoiAssim">Não, foi assim mesmo</button></div>';
+  }
+  el("inicioPergunta").innerHTML = pergHtml;
+  if(perg){
+    el("btnPergVouMarcar").addEventListener("click", function(){
+      var d = parseChave(perg.de);
+      calAnoMes = { ano: d.getFullYear(), mes: d.getMonth() };
+      diaSelecionado = perg.de;
+      trocarAba("Calendario");
+    });
+    el("btnPergFoiAssim").addEventListener("click", function(){
+      if(!Array.isArray(p.ciclosConfirmados)) p.ciclosConfirmados = [];
+      if(p.ciclosConfirmados.indexOf(perg.de) < 0) p.ciclosConfirmados.push(perg.de);
+      salvarEstado();
+      renderInicio();
+    });
+  }
+
+  /* Texto do botão conforme o dia de hoje já está marcado ou não */
+  el("btnMenstruouHoje").textContent = (regHoje && regHoje.sangrou) ? "✔ Marcado hoje — tocar desfaz" : "🩸 Menstruou hoje";
 
   /* Lembrete de cópia de segurança */
   var copiaHtml = "";
@@ -807,10 +949,11 @@ function renderRegistrar(chave){
   var p = perfilAtual(); if(!p) return;
   diaSelecionado = chave;
   el("regData").value = chave;
+  el("regData").max = hojeChave();
   var reg = p.dias[chave] || {};
   el("regSangrou").checked = !!reg.sangrou;
   el("regFluxoBloco").classList.toggle("escondido", !reg.sangrou);
-  fluxoSel = reg.fluxo || null;
+  fluxoSel = reg.fluxo === "muito" ? "muito forte" : (reg.fluxo || null); /* registro antigo "muito" = "muito forte" */
   Array.prototype.forEach.call(el("regFluxo").querySelectorAll("[data-fluxo]"), function(x){
     x.classList.toggle("sel", x.getAttribute("data-fluxo")===fluxoSel);
   });
@@ -830,6 +973,7 @@ function salvarRegistro(){
   var p = perfilAtual(); if(!p) return;
   var chave = el("regData").value;
   if(!chave){ el("msgRegistro").innerHTML = '<span class="erro">Escolha um dia.</span>'; return; }
+  if(difDias(hojeChave(), chave) > 0){ el("msgRegistro").innerHTML = '<span class="erro">Não dá para registrar um dia no futuro. Escolha hoje ou um dia que já passou.</span>'; return; }
   var sangrou = el("regSangrou").checked;
   var reg = {
     sangrou: sangrou,
@@ -844,9 +988,11 @@ function salvarRegistro(){
   } else {
     p.dias[chave] = reg;
   }
-  salvarEstado();
+  var salvouReg = salvarEstado();
   diaSelecionado = chave;
-  el("msgRegistro").innerHTML = '<span class="ok">✅ Registro de '+fmtData(chave)+' salvo.</span>';
+  el("msgRegistro").innerHTML = salvouReg
+    ? '<span class="ok">✅ Registro de '+fmtData(chave)+' salvo.</span>'
+    : htmlFalhaSalvar();
 }
 
 /* ---------- Histórico ---------- */
@@ -864,7 +1010,8 @@ function renderHistorico(){
     if(p.fase!=="menopausa" && mediaCiclo) html += '<p>Duração média do ciclo: <strong>'+mediaCiclo+' dias</strong></p>';
     if(tam.length) html += '<p>Ciclos variaram entre <strong>'+Math.min.apply(null,tam)+'</strong> e <strong>'+Math.max.apply(null,tam)+'</strong> dias.</p>';
     html += '<p>Duração média da menstruação: <strong>'+mediaDur+' dias</strong></p>';
-    html += '<p class="suave">Na adolescência, o ciclo normal é de 21 a 45 dias e a menstruação dura de 3 a 7 dias. Com o tempo, o ciclo costuma ficar mais regular.</p>';
+    if(p.fase==="menarca") html += '<p class="suave">Na adolescência, o ciclo normal é de 21 a 45 dias e a menstruação dura de 3 a 7 dias. Com o tempo, o ciclo costuma ficar mais regular.</p>';
+    else if(p.fase==="ciclos") html += '<p class="suave">Em adultas, o ciclo costuma durar de 21 a 35 dias, mas cada corpo tem seu ritmo.</p>';
     html += '</div>';
     html += '<h3>Menstruações registradas</h3><ul class="lista-simples">';
     seqs.slice().reverse().forEach(function(s){
@@ -899,7 +1046,7 @@ function renderAprender(){
   };
   var sinais =
     '<div class="cartao"><h3>💛 Sinais de alerta — vale conversar com um médico</h3><ul>'
-    + '<li>Fluxo tão forte que <strong>encharca um absorvente em 1 hora</strong>, por várias horas seguidas.</li>'
+    + '<li>Se você encharca um ou mais absorventes a cada hora, por várias horas seguidas, procure atendimento médico.</li>'
     + '<li><strong>Dor que impede</strong> as atividades do dia a dia.</li>'
     + '<li><strong>Mais de 90 dias sem menstruar</strong>, fora da menopausa (e sem explicação conhecida, como gravidez ou amamentação).</li>'
     + '<li>Menstruação com <strong>8 dias ou mais</strong> na adolescência.</li>'
@@ -923,6 +1070,7 @@ function renderAjustes(){
   el("ajReposicao").checked = !!p.reposicao;
   el("ajFertil").checked = !!p.janelaFertil;
   el("ajUltima").value = p.ultimaMenstruacaoManual || "";
+  el("ajUltima").max = hojeChave();
   el("ajPin").value = "";
   el("msgAjustes").textContent = "";
   el("msgPin").textContent = "";
@@ -971,6 +1119,8 @@ function lerArquivoCopia(file, aoLer, aoErrar){
 
 /* ---------- Eventos ---------- */
 function iniciar(){
+  el("regData").max = hojeChave();
+  el("ajUltima").max = hojeChave();
   if("serviceWorker" in navigator){
     navigator.serviceWorker.register("sw.js").catch(function(){});
   }
@@ -1024,7 +1174,11 @@ function iniciar(){
     }
     if(p.fase==="menopausa") p.reposicao = el("novaReposicao").checked;
     estado.perfis.push(p);
-    salvarEstado();
+    if(!salvarEstado()){
+      estado.perfis.pop();
+      falhar(MSG_FALHA_SALVAR);
+      return;
+    }
     el("novoNome").value = ""; el("novoPin").value = "";
     el("novoOutra").checked = false; el("novoConsentimento").checked = false;
     el("campoConsentimento").classList.add("escondido");
@@ -1042,10 +1196,14 @@ function iniciar(){
         el("msgImportarLista").innerHTML = '<span class="erro">Esta cópia é de um perfil de outra pessoa sem o consentimento registrado. Por segurança, ela não foi restaurada.</span>';
         return;
       }
+      var ignoradosL = perfilImportado.diasIgnorados || 0;
+      delete perfilImportado.diasIgnorados;
       estado.perfis.push(perfilImportado);
-      salvarEstado();
+      var salvouImp = salvarEstado();
       renderListaPerfis();
-      el("msgImportarLista").innerHTML = '<span class="ok">✅ Perfil de '+esc(perfilImportado.nome)+' restaurado.</span>';
+      el("msgImportarLista").innerHTML = salvouImp
+        ? '<span class="ok">✅ Perfil de '+esc(perfilImportado.nome)+' restaurado.</span>' + (ignoradosL ? ' <span class="erro">'+ignoradosL+' '+(ignoradosL===1 ? "dia com data inválida foi ignorado" : "dias com data inválida foram ignorados")+'.</span>' : '')
+        : htmlFalhaSalvar();
     }, function(msg){
       el("msgImportarLista").innerHTML = '<span class="erro">'+esc(msg)+'</span>';
     });
@@ -1109,8 +1267,11 @@ function iniciar(){
     if(!reg.sangrou) reg.fluxo = null;
     if(!reg.sangrou && !reg.sintomas.length && !reg.humor && reg.dor===null && !reg.nota) delete p.dias[hoje];
     else p.dias[hoje] = reg;
-    salvarEstado();
+    var salvouHoje = salvarEstado();
     renderInicio();
+    if(!salvouHoje){
+      el("inicioAlertas").innerHTML = '<div class="alerta"><strong>⚠️ '+MSG_FALHA_SALVAR+'</strong></div>' + el("inicioAlertas").innerHTML;
+    }
   });
   el("btnRegistrarHoje").addEventListener("click", function(){
     diaSelecionado = hojeChave();
@@ -1146,9 +1307,11 @@ function iniciar(){
     var chave = el("regData").value;
     if(chave && p.dias[chave]){
       delete p.dias[chave];
-      salvarEstado();
+      var salvouAp = salvarEstado();
       renderRegistrar(chave);
-      el("msgRegistro").innerHTML = '<span class="ok">Registro de '+fmtData(chave)+' apagado.</span>';
+      el("msgRegistro").innerHTML = salvouAp
+        ? '<span class="ok">Registro de '+fmtData(chave)+' apagado.</span>'
+        : htmlFalhaSalvar();
     }
   });
 
@@ -1164,10 +1327,15 @@ function iniciar(){
     p.anoNascimento = (p.fase==="menarca" && !isNaN(ano) && ano>=1930 && ano<=2026) ? ano : (p.fase==="menarca" ? p.anoNascimento : null);
     p.reposicao = (p.fase==="menopausa") ? el("ajReposicao").checked : false;
     p.janelaFertil = (p.fase==="ciclos") ? el("ajFertil").checked : false;
-    p.ultimaMenstruacaoManual = (p.fase==="menopausa" && el("ajUltima").value) ? el("ajUltima").value : null;
-    salvarEstado();
+    var ultimaVal = el("ajUltima").value;
+    if(ultimaVal && difDias(hojeChave(), ultimaVal) > 0){
+      el("msgAjustes").innerHTML = '<span class="erro">A data da última menstruação não pode ser no futuro.</span>';
+      return;
+    }
+    p.ultimaMenstruacaoManual = (p.fase==="menopausa" && ultimaVal) ? ultimaVal : null;
+    var salvouAj = salvarEstado();
     el("perfilTitulo").innerHTML = '<span class="bolinha" style="background:'+p.cor+';display:inline-block;vertical-align:middle;margin-right:.4rem"></span>' + esc(p.nome) + ' <span class="suave" style="font-size:1rem">• ' + NOMES_FASE[p.fase] + '</span>';
-    el("msgAjustes").innerHTML = '<span class="ok">✅ Ajustes salvos.</span>';
+    el("msgAjustes").innerHTML = salvouAj ? '<span class="ok">✅ Ajustes salvos.</span>' : htmlFalhaSalvar();
   });
   el("btnSalvarPin").addEventListener("click", function(){
     var p = perfilAtual(); if(!p) return;
@@ -1177,8 +1345,10 @@ function iniciar(){
       return;
     }
     p.pin = pin;
-    salvarEstado();
-    el("msgPin").innerHTML = '<span class="ok">'+(pin ? "✅ Código salvo." : "✅ Código removido.")+'</span>';
+    var salvouPin = salvarEstado();
+    el("msgPin").innerHTML = salvouPin
+      ? '<span class="ok">'+(pin ? "✅ Código salvo." : "✅ Código removido.")+'</span>'
+      : htmlFalhaSalvar();
   });
   el("btnExportar").addEventListener("click", function(){
     var p = perfilAtual(); if(!p) return;
@@ -1193,15 +1363,20 @@ function iniciar(){
     var p = perfilAtual(); if(!f || !p) return;
     if(!window.confirm("Restaurar esta cópia vai substituir os registros atuais do perfil de "+p.nome+". Continuar?")) return;
     lerArquivoCopia(f, function(importado){
+      var ignoradosP = importado.diasIgnorados || 0;
       p.dias = importado.dias;
       p.fase = importado.fase;
       p.anoNascimento = importado.anoNascimento;
       p.reposicao = importado.reposicao;
       p.janelaFertil = importado.janelaFertil;
       p.ultimaMenstruacaoManual = importado.ultimaMenstruacaoManual;
-      salvarEstado();
+      p.ciclosConfirmados = importado.ciclosConfirmados;
+      p.alertaMenoDispensadoAte = importado.alertaMenoDispensadoAte;
+      var salvouRest = salvarEstado();
       renderAjustes();
-      el("msgCopia").innerHTML = '<span class="ok">✅ Cópia restaurada neste perfil.</span>';
+      el("msgCopia").innerHTML = salvouRest
+        ? '<span class="ok">✅ Cópia restaurada neste perfil.</span>' + (ignoradosP ? ' <span class="erro">'+ignoradosP+' '+(ignoradosP===1 ? "dia com data inválida foi ignorado" : "dias com data inválida foram ignorados")+'.</span>' : '')
+        : htmlFalhaSalvar();
     }, function(msg){
       el("msgCopia").innerHTML = '<span class="erro">'+esc(msg)+'</span>';
     });

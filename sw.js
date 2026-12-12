@@ -1,6 +1,6 @@
 // Ciclos — service worker (casca offline)
 // Prefixo de cache próprio: ciclosapp-
-var CACHE = "ciclosapp-v2";
+var CACHE = "ciclosapp-v3";
 var CASCA = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
 self.addEventListener("install", function (e) {
