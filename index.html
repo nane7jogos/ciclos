@@ -798,8 +798,11 @@ function renderInicio(){
   if(btnDisp){
     btnDisp.addEventListener("click", function(){
       p.alertaMenoDispensadoAte = sangramentoPosMarco(p);
-      salvarEstado();
+      var salvouDisp = salvarEstado();
       renderInicio();
+      if(!salvouDisp){
+        el("inicioAlertas").innerHTML = '<div class="alerta"><strong>⚠️ '+MSG_FALHA_SALVAR+'</strong></div>' + el("inicioAlertas").innerHTML;
+      }
     });
   }
 
@@ -859,8 +862,11 @@ function renderInicio(){
     el("btnPergFoiAssim").addEventListener("click", function(){
       if(!Array.isArray(p.ciclosConfirmados)) p.ciclosConfirmados = [];
       if(p.ciclosConfirmados.indexOf(perg.de) < 0) p.ciclosConfirmados.push(perg.de);
-      salvarEstado();
+      var salvouConf = salvarEstado();
       renderInicio();
+      if(!salvouConf){
+        el("inicioAlertas").innerHTML = '<div class="alerta"><strong>⚠️ '+MSG_FALHA_SALVAR+'</strong></div>' + el("inicioAlertas").innerHTML;
+      }
     });
   }
 
@@ -999,12 +1005,14 @@ function salvarRegistro(){
 function renderHistorico(){
   var p = perfilAtual(); if(!p) return;
   var seqs = sequenciasMenstruacao(p.dias);
-  var tam = tamanhosCiclo(p.dias);
+  /* Mesma regra da previsão: tamanhosValidos respeita os ciclos longos
+     confirmados pela pessoa ("foi assim mesmo"). */
+  var tam = tamanhosValidos(p);
   var html = "";
   if(!seqs.length){
     html = '<div class="cartao"><p>Ainda não há menstruações registradas. Quando registrar, o histórico aparece aqui.</p></div>';
   } else {
-    var mediaCiclo = tam.length ? Math.round(mediaPonderada(ciclosValidos(tam))*10)/10 : null;
+    var mediaCiclo = tam.length ? Math.round(mediaPonderada(tam)*10)/10 : null;
     var mediaDur = Math.round(seqs.reduce(function(a,s){return a+s.dias;},0)/seqs.length*10)/10;
     html += '<div class="cartao">';
     if(p.fase!=="menopausa" && mediaCiclo) html += '<p>Duração média do ciclo: <strong>'+mediaCiclo+' dias</strong></p>';
@@ -1101,7 +1109,7 @@ function baixarCopia(perfil){
   document.body.removeChild(a);
   setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
   perfil.ultimaCopia = Date.now();
-  salvarEstado();
+  return salvarEstado();
 }
 function lerArquivoCopia(file, aoLer, aoErrar){
   var leitor = new FileReader();
@@ -1352,9 +1360,10 @@ function iniciar(){
   });
   el("btnExportar").addEventListener("click", function(){
     var p = perfilAtual(); if(!p) return;
-    baixarCopia(p);
+    var salvouCopia = baixarCopia(p);
     renderAjustes();
-    el("msgCopia").innerHTML = '<span class="ok">✅ Cópia salva. Guarde o arquivo em um lugar seguro.</span>';
+    el("msgCopia").innerHTML = '<span class="ok">✅ Cópia salva. Guarde o arquivo em um lugar seguro.</span>'
+      + (salvouCopia ? '' : ' ' + htmlFalhaSalvar());
   });
   el("btnImportarPerfil").addEventListener("click", function(){ el("arquivoImportarPerfil").click(); });
   el("arquivoImportarPerfil").addEventListener("change", function(){
@@ -1384,8 +1393,13 @@ function iniciar(){
   el("btnApagarPerfil").addEventListener("click", function(){
     var p = perfilAtual(); if(!p) return;
     if(!window.confirm("Apagar o perfil de "+p.nome+" e TODOS os registros dele? Isso não tem volta. Se quiser, salve uma cópia antes.")) return;
+    var perfisAntes = estado.perfis;
     estado.perfis = estado.perfis.filter(function(x){ return x.id !== p.id; });
-    salvarEstado();
+    if(!salvarEstado()){
+      estado.perfis = perfisAntes;
+      el("msgAjustes").innerHTML = '<span class="erro">⚠️ O perfil NÃO foi apagado: '+MSG_FALHA_SALVAR+'</span>';
+      return;
+    }
     mostrarPerfis();
   });
 
