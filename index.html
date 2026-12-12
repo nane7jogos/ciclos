@@ -10,17 +10,28 @@
 <link rel="apple-touch-icon" href="icon-512.png">
 <style>
   :root{
+    color-scheme:light;
     --roxo:#7b5ea7; --roxo-escuro:#5b4385; --lilas:#efe8f8; --lilas-medio:#d9c8f0;
     --fundo:#faf7fd; --cartao:#ffffff; --texto:#33302e; --texto-suave:#6f6a75;
-    --sangue:#c05a7e; --sangue-claro:#f6dde6; --previsto:#b79ce0; --fertil:#7fb69e;
-    --alerta-fundo:#fdf3e3; --alerta-borda:#e8c987; --perigo:#b3543f;
+    --sangue:#c05a7e; --sangue-claro:#f6dde6; --sangue-texto:#ffffff; --previsto:#b79ce0; --fertil:#7fb69e;
+    --fertil-fundo:#dcefe6; --fertil-texto:#2f6b52;
+    --alerta-fundo:#fdf3e3; --alerta-borda:#e8c987; --alerta-texto:#8a6414; --perigo:#b3543f;
+  }
+  [data-theme="dark"]{
+    color-scheme:dark;
+    --roxo:#815fb6; --roxo-escuro:#d6c6f7; --lilas:#2d2142; --lilas-medio:#4d3a6e;
+    --fundo:#16101f; --cartao:#251a36; --texto:#f4effc; --texto-suave:#c2b4dd;
+    --sangue:#eda3bd; --sangue-claro:#4d2438; --sangue-texto:#40202f; --previsto:#b79ce0; --fertil:#93d3b4;
+    --fertil-fundo:#1d3a2c; --fertil-texto:#a9dfc6;
+    --alerta-fundo:#3b2f16; --alerta-borda:#96762e; --alerta-texto:#f2cd7e; --perigo:#f5a08c;
   }
   *{box-sizing:border-box;}
   html{font-size:19px;}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto);line-height:1.45;}
   header{position:sticky;top:0;z-index:20;background:var(--roxo);color:#fff;padding:.55rem .8rem;display:flex;align-items:center;gap:.6rem;box-shadow:0 2px 6px rgba(0,0,0,.15);}
   header .titulo{font-size:1.15rem;font-weight:700;flex:1;}
-  #btnSair{background:#fff;color:var(--roxo-escuro);border:none;border-radius:999px;padding:.45rem 1.1rem;font-size:1rem;font-weight:700;cursor:pointer;min-height:44px;}
+  #btnSair{background:#fff;color:#5b4385;border:none;border-radius:999px;padding:.45rem 1.1rem;font-size:1rem;font-weight:700;cursor:pointer;min-height:44px;}
+  #btnTema{background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255,255,255,.7);border-radius:999px;padding:.45rem .95rem;font-size:1rem;font-weight:700;cursor:pointer;min-height:44px;white-space:nowrap;}
   main{max-width:640px;margin:0 auto;padding:1rem .9rem 5rem;}
   h1{font-size:1.5rem;margin:.4rem 0 .8rem;}
   h2{font-size:1.25rem;margin:1.2rem 0 .5rem;color:var(--roxo-escuro);}
@@ -33,11 +44,11 @@
   .btn{display:inline-block;background:var(--roxo);color:#fff;border:none;border-radius:12px;padding:.75rem 1.2rem;font-size:1.05rem;font-weight:600;cursor:pointer;min-height:52px;width:100%;margin:.35rem 0;}
   .btn:active{background:var(--roxo-escuro);}
   .btn-claro{background:var(--lilas);color:var(--roxo-escuro);border:1px solid var(--lilas-medio);}
-  .btn-perigo{background:#fff;color:var(--perigo);border:1px solid var(--perigo);}
-  .btn-sangue{background:var(--sangue);}
+  .btn-perigo{background:var(--cartao);color:var(--perigo);border:1px solid var(--perigo);}
+  .btn-sangue{background:var(--sangue);color:var(--sangue-texto);}
   label{display:block;font-weight:600;margin:.7rem 0 .3rem;}
   input[type=text],input[type=number],input[type=password],input[type=date],select,textarea{
-    width:100%;font-size:1.05rem;padding:.65rem .7rem;border:1.5px solid var(--lilas-medio);border-radius:10px;background:#fff;color:var(--texto);min-height:50px;}
+    width:100%;font-size:1.05rem;padding:.65rem .7rem;border:1.5px solid var(--lilas-medio);border-radius:10px;background:var(--cartao);color:var(--texto);min-height:50px;}
   textarea{min-height:84px;resize:vertical;}
   input[type=checkbox]{width:26px;height:26px;vertical-align:middle;margin-right:.5rem;accent-color:var(--roxo);}
   .linha-check{display:flex;align-items:flex-start;gap:.4rem;margin:.7rem 0;font-weight:500;}
@@ -49,7 +60,7 @@
   .cores{display:flex;gap:.55rem;flex-wrap:wrap;margin:.4rem 0;}
   .cor-opcao{width:46px;height:46px;border-radius:50%;border:3px solid transparent;cursor:pointer;}
   .cor-opcao.sel{border-color:var(--roxo-escuro);}
-  nav.abas{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1.5px solid var(--lilas-medio);display:flex;z-index:20;}
+  nav.abas{position:fixed;bottom:0;left:0;right:0;background:var(--cartao);border-top:1.5px solid var(--lilas-medio);display:flex;z-index:20;}
   nav.abas button{flex:1;background:none;border:none;padding:.55rem .1rem .7rem;font-size:.92rem;color:var(--texto-suave);cursor:pointer;min-height:58px;}
   nav.abas button.ativa{color:var(--roxo-escuro);font-weight:700;border-top:3px solid var(--roxo);}
   .cal-topo{display:flex;align-items:center;justify-content:space-between;margin:.4rem 0;}
@@ -60,38 +71,50 @@
   table.cal td{text-align:center;padding:0;}
   .dia{width:100%;aspect-ratio:1;border:none;border-radius:50%;background:transparent;font-size:1rem;cursor:pointer;color:var(--texto);position:relative;min-height:40px;}
   .dia.vazio{visibility:hidden;}
-  .dia.sangue{background:var(--sangue);color:#fff;font-weight:700;}
+  .dia.sangue{background:var(--sangue);color:var(--sangue-texto);font-weight:700;}
   .dia.previsto{background:var(--lilas-medio);color:var(--roxo-escuro);font-weight:600;box-shadow:inset 0 0 0 2px var(--previsto);}
-  .dia.fertil{background:#dcefe6;color:#2f6b52;box-shadow:inset 0 0 0 2px var(--fertil);}
+  .dia.fertil{background:var(--fertil-fundo);color:var(--fertil-texto);box-shadow:inset 0 0 0 2px var(--fertil);}
   .dia.hoje{outline:2.5px solid var(--roxo-escuro);outline-offset:-2.5px;font-weight:800;}
   .dia.sel{box-shadow:0 0 0 3px var(--roxo);}
   .legenda{display:flex;flex-wrap:wrap;gap:.7rem;font-size:.9rem;margin:.5rem 0;}
   .legenda span{display:inline-flex;align-items:center;gap:.3rem;}
   .amostra{width:16px;height:16px;border-radius:50%;display:inline-block;}
   .chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:.3rem 0;}
-  .chip{border:1.5px solid var(--lilas-medio);background:#fff;border-radius:999px;padding:.55rem 1rem;font-size:1rem;cursor:pointer;min-height:48px;}
+  .chip{border:1.5px solid var(--lilas-medio);background:var(--cartao);color:var(--texto);border-radius:999px;padding:.55rem 1rem;font-size:1rem;cursor:pointer;min-height:48px;}
   .chip.sel{background:var(--roxo);color:#fff;border-color:var(--roxo);}
   .fluxo-opcoes{display:flex;gap:.5rem;}
   .fluxo-opcoes .chip{flex:1;}
   .alerta{background:var(--alerta-fundo);border:1.5px solid var(--alerta-borda);border-radius:14px;padding:.9rem 1rem;margin:.6rem 0;}
-  .alerta strong{color:#8a6414;}
+  .alerta strong{color:var(--alerta-texto);}
   .aviso-fixo{background:var(--lilas);border-radius:12px;padding:.8rem 1rem;font-size:.95rem;margin:.6rem 0;}
   .faixa-grande{font-size:1.3rem;font-weight:800;color:var(--roxo-escuro);}
   .modal-fundo{position:fixed;inset:0;background:rgba(40,25,60,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:1rem;}
-  .modal{background:#fff;border-radius:18px;padding:1.3rem;max-width:420px;width:100%;}
+  .modal{background:var(--cartao);color:var(--texto);border-radius:18px;padding:1.3rem;max-width:420px;width:100%;}
   .escondido{display:none !important;}
   input[type=range]{width:100%;height:44px;accent-color:var(--roxo);}
   .dor-valor{font-size:1.3rem;font-weight:800;color:var(--roxo-escuro);text-align:center;}
   .lista-simples{list-style:none;padding:0;margin:.4rem 0;}
   .lista-simples li{padding:.55rem 0;border-bottom:1px solid var(--lilas);}
   .erro{color:var(--perigo);font-weight:600;}
-  .ok{color:#2f6b52;font-weight:600;}
+  .ok{color:var(--fertil-texto);font-weight:600;}
 </style>
+<script>
+/* Tema: aplica a escolha salva (ou o tema do sistema) antes da página aparecer */
+(function(){
+  var t = null;
+  try{ t = localStorage.getItem("ciclosapp-tema"); }catch(e){}
+  if(t !== "dark" && t !== "light"){
+    t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+  }
+  document.documentElement.setAttribute("data-theme", t);
+})();
+</script>
 </head>
 <body>
 
 <header>
   <div class="titulo">🌙 Ciclos</div>
+  <button id="btnTema" type="button" aria-label="Mudar para o tema escuro" aria-pressed="false">🌙 Escuro</button>
   <button id="btnSair" type="button">Sair</button>
 </header>
 
@@ -181,7 +204,7 @@
       <div class="legenda">
         <span><span class="amostra" style="background:var(--sangue)"></span> Menstruação</span>
         <span><span class="amostra" style="background:var(--lilas-medio)"></span> Próxima prevista</span>
-        <span id="legendaFertil" class="escondido"><span class="amostra" style="background:#dcefe6;border:2px solid var(--fertil)"></span> Janela fértil (estimativa)</span>
+        <span id="legendaFertil" class="escondido"><span class="amostra" style="background:var(--fertil-fundo);border:2px solid var(--fertil)"></span> Janela fértil (estimativa)</span>
       </div>
       <p class="suave">Toque em um dia para ver ou mudar o registro dele.</p>
     </div>
@@ -1042,6 +1065,28 @@ function iniciar(){
     el("modalPin").classList.add("escondido");
     pinPendenteId = null;
   });
+
+  /* Tema claro/escuro — escolha única do aparelho inteiro (não é por perfil) */
+  function temaAtual(){
+    return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+  }
+  function aplicarTema(t){
+    document.documentElement.setAttribute("data-theme", t);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if(meta) meta.setAttribute("content", t === "dark" ? "#815fb6" : "#7b5ea7");
+    var b = el("btnTema");
+    if(b){
+      b.textContent = t === "dark" ? "☀️ Claro" : "🌙 Escuro";
+      b.setAttribute("aria-pressed", t === "dark" ? "true" : "false");
+      b.setAttribute("aria-label", t === "dark" ? "Mudar para o tema claro" : "Mudar para o tema escuro");
+    }
+  }
+  el("btnTema").addEventListener("click", function(){
+    var novo = temaAtual() === "dark" ? "light" : "dark";
+    try{ localStorage.setItem("ciclosapp-tema", novo); }catch(e){}
+    aplicarTema(novo);
+  });
+  aplicarTema(temaAtual());
 
   /* Sair — fixo em todas as telas */
   el("btnSair").addEventListener("click", function(){
